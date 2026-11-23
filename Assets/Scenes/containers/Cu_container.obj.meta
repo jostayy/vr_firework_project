@@ -1,14 +1,9 @@
 fileFormatVersion: 2
-guid: fa963c0e1dab01d4bb0dc0cb9cdd76c4
+guid: a7f491f2c16a4474393a2d2c7fc31fd4
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Plastic_-_Matte_(Red)
-    second: {fileID: 2100000, guid: 08c08aa8d4decff4187c8c5b461ad834, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
