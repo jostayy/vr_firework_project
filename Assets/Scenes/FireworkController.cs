@@ -56,7 +56,7 @@ public class FireworkController : MonoBehaviour
     {
         if (!jestWyrzutnia && czyLeci)
         {
-            transform.Translate(Vector3.up * aktualnaPredkosc * Time.deltaTime, Space.Self);
+            transform.Translate(Vector3.up * aktualnaPredkosc * Time.deltaTime, Space.World);
             if (aktualnaPredkosc > 0)
             {
                 aktualnaPredkosc -= hamowanie * Time.deltaTime;
