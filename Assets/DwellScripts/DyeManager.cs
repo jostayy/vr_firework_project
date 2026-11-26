@@ -37,4 +37,17 @@ public class DyeManager : MonoBehaviour
         _placedDyes.Add(_heldDye);
         _heldDye = null;
     }
+    
+    public void ForcePickUp(GameObject dyeSphere)
+    {
+        // This is the same as PickUpDye, but it skips the parent checks
+        // because the dispenser already handled the spawning.
+        _heldDye = dyeSphere;
+        
+        var rb = _heldDye.GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
+    }
+
+    public int PlacedCount => _placedDyes.Count;
+    public bool IsHolding => _heldDye != null;
 }
