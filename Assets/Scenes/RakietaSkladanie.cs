@@ -1,73 +1,172 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class RakietaSkladanie : MonoBehaviour
 {
-    [Header("Połączenia")]
-    public FireworkController wyrzutnia;      // Raquet ze sceny
-    public Animator animator;                 // Animator z obiektu Roll_animation
-    public string nazwaStanu = "roll";        // nazwa animacji
-    public PojemnikPierwiastka[] pojemniki;   // 4 pojemniki
+    [Header("Odniesienia")]
+    public FireworkController wyrzutnia;
+    public Animator animator;
+    public string nazwaStanu = "roll";
+    public ZwijanieRakiety zwijanie;      // jeśli ustawione, zastępuje Animator
+    public PojemnikPierwiastka[] pojemniki;
 
-    [Header("Ustawienia")]
-    public int maksKolorow = 3;
+    [Header("Bezpieczeństwo i odpalanie")]
+    public Transform gracz;
+    public float minDystans = 10f;
+    public float opoznienieLontu = 3f;
     public float odstepMiedzyRakietami = 0.6f;
 
-    private List<string> wybrane = new List<string>();
-    private bool trwa = false;
-    private float dlugoscAnimacji = 1f;
+    [Header("Stojak")]
+    public int maksRakiet = 8;
+    public GameObject[] gotoweRakiety;
+
+    [Header("Komunikaty (opcjonalnie)")]
+    public TMP_Text komunikat;
+
+    struct Zaladowana { public string kolor; public bool wegiel, strobe, iskry; }
+
+    readonly List<Zaladowana> kolejka = new List<Zaladowana>();
+    string wybranyKolor = "";
+    bool zwija, odpalanie;
+    float dlugoscKlipu = 2f;
+
+    public bool Zwija => zwija;
+    [HideInInspector] public bool blokadaZwijania;
 
     void Awake()
     {
-        if (animator != null)
+        if (pojemniki == null || pojemniki.Length == 0)
+            pojemniki = FindObjectsByType<PojemnikPierwiastka>(FindObjectsSortMode.None);
+
+        if (zwijanie == null && animator != null)
         {
+            var clips = animator.runtimeAnimatorController.animationClips;
+            foreach (var c in clips)
+                if (c.name == nazwaStanu) dlugoscKlipu = c.length;
+            if (clips.Length > 0 && dlugoscKlipu == 2f) dlugoscKlipu = clips[0].length;
+
             animator.Play(nazwaStanu, 0, 0f);
-            animator.speed = 0f;   // animacja stoi na początku, dopóki nie klikniesz LAUNCH
-            if (animator.runtimeAnimatorController != null)
-            {
-                foreach (var klip in animator.runtimeAnimatorController.animationClips)
-                    if (klip.name == nazwaStanu) dlugoscAnimacji = klip.length;
-            }
+            animator.Update(0f);
+            animator.speed = 0f;
         }
+        OdswiezStojak();
+        Komunikat("");
     }
 
-    // Zwraca true, jeśli kolor jest teraz zaznaczony
     public bool PrzelaczKolor(string kolor)
     {
-        if (trwa) return wybrane.Contains(kolor);
-        if (wybrane.Contains(kolor)) { wybrane.Remove(kolor); return false; }
-        if (wybrane.Count >= maksKolorow) return false;
-        wybrane.Add(kolor);
+        if (zwija || odpalanie) return false;
+
+        if (wybranyKolor == kolor)
+        {
+            wybranyKolor = "";
+            return false;
+        }
+        wybranyKolor = kolor;
+        foreach (var p in pojemniki)
+            if (p != null && p.kolor != kolor) p.Wyczysc();
         return true;
+    }
+
+    public void Zwin()
+    {
+        if (zwija || odpalanie) return;
+        if (wybranyKolor == "") { Komunikat("Najpierw wybierz sól metalu"); return; }
+        if (blokadaZwijania) { Komunikat("Poczekaj, proszek się sypie"); return; }
+        if (kolejka.Count >= maksRakiet) { Komunikat("Stojak pełny – odpal rakiety"); return; }
+        StartCoroutine(ZwijajCoroutine());
+    }
+
+    IEnumerator ZwijajCoroutine()
+    {
+        zwija = true;
+
+        if (zwijanie != null)
+        {
+            yield return StartCoroutine(zwijanie.Graj());
+        }
+        else
+        {
+            animator.speed = 1f;
+            animator.Play(nazwaStanu, 0, 0f);
+            yield return new WaitForSeconds(dlugoscKlipu);
+        }
+
+        kolejka.Add(new Zaladowana
+        {
+            kolor = wybranyKolor,
+            wegiel = wyrzutnia.weglowyEfekt,
+            strobe = wyrzutnia.strobeEfekt,
+            iskry = wyrzutnia.iskryEfekt
+        });
+
+        wybranyKolor = "";
+        foreach (var p in pojemniki) if (p != null) p.Wyczysc();
+
+        if (zwijanie == null)
+        {
+            animator.Play(nazwaStanu, 0, 0f);
+            animator.Update(0f);
+            animator.speed = 0f;
+        }
+
+        OdswiezStojak();
+        Komunikat("Rakiet na stojaku: " + kolejka.Count);
+        zwija = false;
     }
 
     public void Odpal()
     {
-        if (trwa || wybrane.Count == 0 || wyrzutnia == null) return;
-        StartCoroutine(Sekwencja());
+        if (zwija || odpalanie) return;
+        if (kolejka.Count == 0) { Komunikat("Brak rakiet – zwiń papier"); return; }
+
+        if (gracz != null && wyrzutnia != null)
+        {
+            Vector3 d = gracz.position - wyrzutnia.transform.position;
+            d.y = 0;
+            if (d.magnitude < minDystans)
+            {
+                Komunikat("Za blisko! Teleportuj się na bezpieczną odległość");
+                return;
+            }
+        }
+        StartCoroutine(OdpalCoroutine());
     }
 
-    IEnumerator Sekwencja()
+    IEnumerator OdpalCoroutine()
     {
-        trwa = true;
-        if (animator != null)
+        odpalanie = true;
+        for (int t = Mathf.CeilToInt(opoznienieLontu); t > 0; t--)
         {
-            animator.speed = 1f;
-            animator.Play(nazwaStanu, 0, 0f);
-            yield return new WaitForSeconds(dlugoscAnimacji);
+            Komunikat("Odpalam za " + t + "…  wybierz miejsce do oglądania");
+            yield return new WaitForSeconds(1f);
         }
+        Komunikat("");
 
-        foreach (string kolor in wybrane)
+        var kopia = new List<Zaladowana>(kolejka);
+        kolejka.Clear();
+        OdswiezStojak();
+
+        foreach (var z in kopia)
         {
-            wyrzutnia.UstawKolorIOdpal(kolor);
+            wyrzutnia.UstawKolorIOdpal(z.kolor, z.wegiel, z.strobe, z.iskry);
             yield return new WaitForSeconds(odstepMiedzyRakietami);
         }
+        odpalanie = false;
+    }
 
-        // powrót do stanu początkowego
-        wybrane.Clear();
-        foreach (var p in pojemniki) if (p != null) p.Wyczysc();
-        if (animator != null) { animator.Play(nazwaStanu, 0, 0f); animator.speed = 0f; }
-        trwa = false;
+    void OdswiezStojak()
+    {
+        if (gotoweRakiety == null) return;
+        for (int i = 0; i < gotoweRakiety.Length; i++)
+            if (gotoweRakiety[i] != null) gotoweRakiety[i].SetActive(i < kolejka.Count);
+    }
+
+    void Komunikat(string t)
+    {
+        if (komunikat != null) komunikat.text = t;
+        if (!string.IsNullOrEmpty(t)) Debug.Log(t);
     }
 }
