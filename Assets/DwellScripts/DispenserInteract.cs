@@ -8,8 +8,7 @@ public class DispenserInteract : Interactive
     public DyeManager dyeManager;
 
     // Overriding the Interact method from the base class
-    public new void Interact()
-    {
+    public new void Interact()        {
         if (dyeManager == null) return;
         if (dyeManager.IsHolding) return;
         if (dyeManager.PlacedCount >= dyeManager.maxDyes) return;
