@@ -1,175 +1,189 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
-public enum EfektFajerwerku { Wegiel, Strobe, Iskry }
+public enum FireworkEffect { Charcoal, Strobe, Sparks }
 
 public class FireworkController : MonoBehaviour
 {
-    [Header("Czy to oryginał na ziemi?")]
-    public bool jestWyrzutnia = true;
+    [Header("Is this the original launcher on the ground?")]
+    [FormerlySerializedAs("jestWyrzutnia")] public bool isLauncher = true;
 
-    [Header("Ustawienia Lotu")]
-    public float predkoscPoczatkowa = 15f;
-    public float hamowanie = 7f;
+    [Header("Flight")]
+    [FormerlySerializedAs("predkoscPoczatkowa")] public float initialSpeed = 15f;
+    [FormerlySerializedAs("hamowanie")] public float deceleration = 7f;
 
-    [Header("Światło Wybuchu")]
-    public float silaSwiatla = 0.8f;          // szczyt błysku (1-2 to już bardzo mocno)
-    public float czasNarastania = 0.12f;      // ile sekund światło "rozbłyska" do szczytu
-    public float predkoscGasniecia = 1.6f;    // jak szybko gaśnie (jednostki intensywności na sekundę)
-    [Tooltip("Do tej jasności wyrównujemy kolory: zielony i pomarańczowy są jaśniejsze od czerwonego, więc dostają słabsze światło")]
-    public float referencyjnaJasnosc = 0.5f;
+    [Header("Explosion light")]
+    [FormerlySerializedAs("silaSwiatla")] public float lightIntensity = 0.8f;       // flash peak (1-2 is already very strong)
+    [FormerlySerializedAs("czasNarastania")] public float lightRiseTime = 0.12f;    // seconds the light takes to rise to its peak
+    [FormerlySerializedAs("predkoscGasniecia")] public float lightFadeSpeed = 1.6f; // how fast it fades (intensity units per second)
+    [Tooltip("Colours are matched to this brightness: green and orange are brighter than red, so they get a weaker light")]
+    [FormerlySerializedAs("referencyjnaJasnosc")] public float referenceBrightness = 0.5f;
 
-    [Header("Wygląd gwiazd")]
-    [Range(0.3f, 1f)] public float jasnoscGwiazd = 1f;          // 1 = pełny kolor, mniej = ciemniej
-    [Range(0.1f, 0.9f)] public float poczatekGasniecia = 0.6f;  // kiedy zaczynają gasnąć (ułamek życia)
-    [Range(0f, 1f)] public float rozjasnieniePoczatku = 0.35f;  // 0 = gwiazdy od razu w kolorze, 1 = biały błysk na starcie
+    [Header("Star look")]
+    [Range(0.3f, 1f)] [FormerlySerializedAs("jasnoscGwiazd")] public float starBrightness = 1f;      // 1 = full colour, less = darker
+    [Range(0.1f, 0.9f)] [FormerlySerializedAs("poczatekGasniecia")] public float fadeStart = 0.6f;   // when stars start to fade (fraction of lifetime)
+    [Range(0f, 1f)] [FormerlySerializedAs("rozjasnieniePoczatku")] public float initialWhiteMix = 0.35f; // 0 = stars start in colour, 1 = white flash at the start
 
-    [Header("Efekty (można łączyć)")]
-    public bool weglowyEfekt = false;
-    public bool strobeEfekt = false;
-    public bool iskryEfekt = false;
-    public GameObject wskaznikWegla;
-    public GameObject wskaznikStrobe;
-    public GameObject wskaznikIskry;
+    [Header("Effects (can be combined)")]
+    [FormerlySerializedAs("weglowyEfekt")] public bool charcoalEffect = false;
+    [FormerlySerializedAs("strobeEfekt")] public bool strobeEffect = false;
+    [FormerlySerializedAs("iskryEfekt")] public bool sparksEffect = false;
+    [FormerlySerializedAs("wskaznikWegla")] public GameObject charcoalIndicator;
+    [FormerlySerializedAs("wskaznikStrobe")] public GameObject strobeIndicator;
+    [FormerlySerializedAs("wskaznikIskry")] public GameObject sparksIndicator;
 
-    [Header("Dźwięki")]
-    public AudioClip dzwiekLotu;
-    public AudioClip dzwiekWybuchu;
-    private AudioSource zrodloLotu;
-    private AudioSource zrodloWybuchu;
+    [Header("Sounds")]
+    [FormerlySerializedAs("dzwiekLotu")] public AudioClip flightSound;
+    [FormerlySerializedAs("dzwiekWybuchu")] public AudioClip explosionSound;
+    private AudioSource flightSource;
+    private AudioSource explosionSource;
 
-    private float aktualnaPredkosc = 0f;
-    private bool czyLeci = false;
+    private float currentSpeed = 0f;
+    private bool isFlying = false;
 
-    private ParticleSystem wybuchPS;
-    private ParticleSystem smugaPS;
-    private ParticleSystem glowPS;
-    private ParticleSystem dymPS;
-    private ParticleSystem kurtynaPS;   // Explosion/ZlotaKurtyna
-    private ParticleSystem strobePS;    // Explosion/Strobe
-    private ParticleSystem iskryPS;     // Explosion/IskryTytan
-    private Light swiatloWybuchu;
-    private bool wybuchOdpalony = false;
+    private ParticleSystem explosionPS;
+    private ParticleSystem trailPS;
+    private ParticleSystem skyGlowPS;
+    private ParticleSystem smokePS;
+    private ParticleSystem charcoalPS;   // Explosion/GoldenCurtain
+    private ParticleSystem strobePS;     // Explosion/Strobe
+    private ParticleSystem sparksPS;     // Explosion/TitaniumSparks
+    private Light explosionLight;
+    private bool exploded = false;
 
-    // błysk światła: narasta, potem gaśnie
-    private bool swiatloAktywne = false;
-    private float swiatloStart = 0f;
-    private float szczytSwiatla = 0.8f;   // szczyt błysku dla tego koloru (po wyrównaniu jasności)
+    // light flash: rises, then fades
+    private bool lightActive = false;
+    private float lightStartTime = 0f;
+    private float peakLight = 0.8f;      // flash peak for this colour (after brightness matching)
 
-    ParticleSystem Znajdz(string sciezka)
+    // Finds a child particle system by path; tries the new English name first, then the old Polish one.
+    ParticleSystem FindParticles(params string[] paths)
     {
-        Transform t = transform.Find(sciezka);
-        return t != null ? t.GetComponent<ParticleSystem>() : null;
+        foreach (string path in paths)
+        {
+            Transform t = transform.Find(path);
+            if (t != null) return t.GetComponent<ParticleSystem>();
+        }
+        return null;
     }
 
     void Awake()
     {
-        wybuchPS = transform.Find("Explosion").GetComponent<ParticleSystem>();
-        smugaPS = transform.Find("smugarakiety").GetComponent<ParticleSystem>();
-        glowPS = Znajdz("Explosion/SkyGlow");
-        dymPS = Znajdz("Explosion/Dym");
-        kurtynaPS = Znajdz("Explosion/ZlotaKurtyna");
-        strobePS = Znajdz("Explosion/Strobe");
-        iskryPS = Znajdz("Explosion/IskryTytan");
+        explosionPS = FindParticles("Explosion");
+        trailPS = FindParticles("RocketTrail", "smugarakiety");
+        if (explosionPS == null || trailPS == null)
+        {
+            Debug.LogError("FireworkController needs children 'Explosion' and 'RocketTrail' with Particle Systems.", this);
+            enabled = false;
+            return;
+        }
 
-        swiatloWybuchu = GetComponent<Light>();
-        if (swiatloWybuchu != null) swiatloWybuchu.intensity = 0f;
+        skyGlowPS = FindParticles("Explosion/SkyGlow");
+        smokePS = FindParticles("Explosion/Smoke", "Explosion/Dym");
+        charcoalPS = FindParticles("Explosion/GoldenCurtain", "Explosion/ZlotaKurtyna");
+        strobePS = FindParticles("Explosion/Strobe");
+        sparksPS = FindParticles("Explosion/TitaniumSparks", "Explosion/IskryTytan");
 
-        AudioSource[] glosniki = GetComponents<AudioSource>();
-        if (glosniki.Length >= 2) { zrodloLotu = glosniki[0]; zrodloWybuchu = glosniki[1]; }
+        explosionLight = GetComponent<Light>();
+        if (explosionLight != null) explosionLight.intensity = 0f;
 
-        smugaPS.Stop(); wybuchPS.Stop();
-        if (glowPS != null) glowPS.Stop();
-        if (dymPS != null) dymPS.Stop();
-        if (kurtynaPS != null) kurtynaPS.Stop();
+        AudioSource[] sources = GetComponents<AudioSource>();
+        if (sources.Length >= 2) { flightSource = sources[0]; explosionSource = sources[1]; }
+
+        trailPS.Stop(); explosionPS.Stop();
+        if (skyGlowPS != null) skyGlowPS.Stop();
+        if (smokePS != null) smokePS.Stop();
+        if (charcoalPS != null) charcoalPS.Stop();
         if (strobePS != null) strobePS.Stop();
-        if (iskryPS != null) iskryPS.Stop();
-        OdswiezWskazniki();
+        if (sparksPS != null) sparksPS.Stop();
+        RefreshIndicators();
     }
 
     void Update()
     {
-        if (!jestWyrzutnia && czyLeci)
+        if (!isLauncher && isFlying)
         {
-            transform.Translate(Vector3.up * aktualnaPredkosc * Time.deltaTime, Space.World);
-            if (aktualnaPredkosc > 0) { aktualnaPredkosc -= hamowanie * Time.deltaTime; }
+            transform.Translate(Vector3.up * currentSpeed * Time.deltaTime, Space.World);
+            if (currentSpeed > 0) { currentSpeed -= deceleration * Time.deltaTime; }
             else
             {
-                aktualnaPredkosc = 0; czyLeci = false;
-                if (!wybuchOdpalony)
+                currentSpeed = 0; isFlying = false;
+                if (!exploded)
                 {
-                    smugaPS.gameObject.SetActive(false);
-                    wybuchPS.Play(false);   // false = nie odpalaj dzieci
-                    if (glowPS != null) glowPS.Play();
-                    if (dymPS != null) dymPS.Play();
-                    if (weglowyEfekt && kurtynaPS != null) kurtynaPS.Play();
-                    if (strobeEfekt && strobePS != null) strobePS.Play();
-                    if (iskryEfekt && iskryPS != null) iskryPS.Play();
-                    if (swiatloWybuchu != null) { swiatloStart = Time.time; swiatloAktywne = true; }
+                    trailPS.gameObject.SetActive(false);
+                    explosionPS.Play(false);   // false = do not start the children
+                    if (skyGlowPS != null) skyGlowPS.Play();
+                    if (smokePS != null) smokePS.Play();
+                    if (charcoalEffect && charcoalPS != null) charcoalPS.Play();
+                    if (strobeEffect && strobePS != null) strobePS.Play();
+                    if (sparksEffect && sparksPS != null) sparksPS.Play();
+                    if (explosionLight != null) { lightStartTime = Time.time; lightActive = true; }
 
-                    if (zrodloLotu != null) zrodloLotu.Stop();
-                    if (zrodloWybuchu != null && dzwiekWybuchu != null)
+                    if (flightSource != null) flightSource.Stop();
+                    if (explosionSource != null && explosionSound != null)
                     {
-                        Transform kam = Camera.main != null ? Camera.main.transform : null;
-                        float dystans = kam != null ? Vector3.Distance(kam.position, transform.position) : 0f;
-                        zrodloWybuchu.clip = dzwiekWybuchu;
-                        zrodloWybuchu.PlayDelayed(dystans / 343f);
+                        Transform cam = Camera.main != null ? Camera.main.transform : null;
+                        float distance = cam != null ? Vector3.Distance(cam.position, transform.position) : 0f;
+                        explosionSource.clip = explosionSound;
+                        explosionSource.PlayDelayed(distance / 343f);   // speed of sound delay
                     }
-                    wybuchOdpalony = true;
+                    exploded = true;
                 }
             }
         }
 
-        // błysk: łagodne narastanie do szczytu, potem wygaszanie
-        if (swiatloAktywne && swiatloWybuchu != null)
+        // flash: gentle rise to the peak, then fade out
+        if (lightActive && explosionLight != null)
         {
-            float t = Time.time - swiatloStart;
-            float wartosc;
-            if (t < czasNarastania)
-                wartosc = szczytSwiatla * (t / Mathf.Max(0.0001f, czasNarastania));
+            float t = Time.time - lightStartTime;
+            float value;
+            if (t < lightRiseTime)
+                value = peakLight * (t / Mathf.Max(0.0001f, lightRiseTime));
             else
-                wartosc = Mathf.Max(0f, szczytSwiatla - (t - czasNarastania) * predkoscGasniecia);
+                value = Mathf.Max(0f, peakLight - (t - lightRiseTime) * lightFadeSpeed);
 
-            swiatloWybuchu.intensity = wartosc;
-            if (t > czasNarastania && wartosc <= 0f) swiatloAktywne = false;
+            explosionLight.intensity = value;
+            if (t > lightRiseTime && value <= 0f) lightActive = false;
         }
     }
 
-    public void PrzelaczEfekt(EfektFajerwerku efekt)
+    public void ToggleEffect(FireworkEffect effect)
     {
-        switch (efekt)
+        switch (effect)
         {
-            case EfektFajerwerku.Wegiel: weglowyEfekt = !weglowyEfekt; break;
-            case EfektFajerwerku.Strobe: strobeEfekt = !strobeEfekt; break;
-            case EfektFajerwerku.Iskry:  iskryEfekt = !iskryEfekt; break;
+            case FireworkEffect.Charcoal: charcoalEffect = !charcoalEffect; break;
+            case FireworkEffect.Strobe:   strobeEffect = !strobeEffect; break;
+            case FireworkEffect.Sparks:   sparksEffect = !sparksEffect; break;
         }
-        OdswiezWskazniki();
+        RefreshIndicators();
     }
-    public void PrzelaczWegiel() { PrzelaczEfekt(EfektFajerwerku.Wegiel); }
+    public void ToggleCharcoal() { ToggleEffect(FireworkEffect.Charcoal); }
 
-    void OdswiezWskazniki()
+    void RefreshIndicators()
     {
-        if (wskaznikWegla != null) wskaznikWegla.SetActive(weglowyEfekt);
-        if (wskaznikStrobe != null) wskaznikStrobe.SetActive(strobeEfekt);
-        if (wskaznikIskry != null) wskaznikIskry.SetActive(iskryEfekt);
-    }
-
-    public void UstawKolorIOdpal(string kolor) { UstawKolorIOdpal(kolor, weglowyEfekt, strobeEfekt, iskryEfekt); }
-
-    public void UstawKolorIOdpal(string kolor, bool zWeglem, bool zeStrobe, bool zIskrami)
-    {
-        if (!jestWyrzutnia) return;
-        Vector3 losowaPozycja = transform.position + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
-        Quaternion losowyKat = transform.rotation * Quaternion.Euler(Random.Range(-15f, 15f), 0, Random.Range(-15f, 15f));
-        GameObject nowaRakieta = Instantiate(gameObject, losowaPozycja, losowyKat);
-        FireworkController s = nowaRakieta.GetComponent<FireworkController>();
-        s.jestWyrzutnia = false;
-        s.weglowyEfekt = zWeglem; s.strobeEfekt = zeStrobe; s.iskryEfekt = zIskrami;
-        s.Wystrzel(kolor);
+        if (charcoalIndicator != null) charcoalIndicator.SetActive(charcoalEffect);
+        if (strobeIndicator != null) strobeIndicator.SetActive(strobeEffect);
+        if (sparksIndicator != null) sparksIndicator.SetActive(sparksEffect);
     }
 
-    static Color KolorZNazwy(string k)
+    // Spawns a rocket from the launcher with the currently toggled effects.
+    public void Launch(string color) { Launch(color, charcoalEffect, strobeEffect, sparksEffect); }
+
+    public void Launch(string color, bool withCharcoal, bool withStrobe, bool withSparks)
     {
-        switch (k)
+        if (!isLauncher) return;
+        Vector3 randomPosition = transform.position + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
+        Quaternion randomTilt = transform.rotation * Quaternion.Euler(Random.Range(-15f, 15f), 0, Random.Range(-15f, 15f));
+        GameObject newRocket = Instantiate(gameObject, randomPosition, randomTilt);
+        FireworkController rocket = newRocket.GetComponent<FireworkController>();
+        rocket.isLauncher = false;
+        rocket.charcoalEffect = withCharcoal; rocket.strobeEffect = withStrobe; rocket.sparksEffect = withSparks;
+        rocket.Fire(color);
+    }
+
+    static Color ColorFromName(string name)
+    {
+        switch (name)
         {
             case "red":    return new Color(1f, 0.15f, 0.1f);
             case "orange": return new Color(1f, 0.5f, 0.1f);
@@ -179,44 +193,50 @@ public class FireworkController : MonoBehaviour
         }
     }
 
-    void UstawKolorGwiazd(ParticleSystem ps, Color c)
+    void SetStarColor(ParticleSystem ps, Color c)
     {
         var main = ps.main; main.startColor = Color.white;
         var col = ps.colorOverLifetime; col.enabled = true;
 
-        Color jasny = new Color(c.r * jasnoscGwiazd, c.g * jasnoscGwiazd, c.b * jasnoscGwiazd, 1f);
-        Color ciemny = new Color(c.r * 0.12f, c.g * 0.12f, c.b * 0.12f, 1f);
+        Color bright = new Color(c.r * starBrightness, c.g * starBrightness, c.b * starBrightness, 1f);
+        Color dark = new Color(c.r * 0.12f, c.g * 0.12f, c.b * 0.12f, 1f);
 
         var g = new Gradient();
-        Color start = Color.Lerp(c, Color.white, rozjasnieniePoczatku);
+        Color start = Color.Lerp(c, Color.white, initialWhiteMix);
         g.SetKeys(
             new[] { new GradientColorKey(start, 0f),
-                    new GradientColorKey(jasny, 0.15f),
-                    new GradientColorKey(jasny, poczatekGasniecia),
-                    new GradientColorKey(ciemny, 1f) },
+                    new GradientColorKey(bright, 0.15f),
+                    new GradientColorKey(bright, fadeStart),
+                    new GradientColorKey(dark, 1f) },
             new[] { new GradientAlphaKey(1f, 0f),
-                    new GradientAlphaKey(0.7f, poczatekGasniecia),
+                    new GradientAlphaKey(0.7f, fadeStart),
                     new GradientAlphaKey(0f, 1f) });
         col.color = g;
     }
 
-    public void Wystrzel(string kolor)
+    // Starts the flight of this rocket (called on the spawned copy).
+    public void Fire(string color)
     {
-        smugaPS.gameObject.SetActive(true);
-        Color c = KolorZNazwy(kolor);
-        var smugaMain = smugaPS.main; smugaMain.startColor = new Color(1f, 0.7f, 0.3f); // złoty ogon
-        UstawKolorGwiazd(wybuchPS, c);
-        if (glowPS != null) { var glowMain = glowPS.main; glowMain.startColor = new Color(c.r, c.g, c.b, 0.005f); }
-        if (dymPS != null) { var dymMain = dymPS.main; dymMain.startColor = new Color(c.r*0.5f+0.2f, c.g*0.5f+0.2f, c.b*0.5f+0.2f, 0.3f); }
-        if (swiatloWybuchu != null) swiatloWybuchu.color = c;
+        trailPS.gameObject.SetActive(true);
+        Color c = ColorFromName(color);
+        var trailMain = trailPS.main; trailMain.startColor = new Color(1f, 0.7f, 0.3f); // golden tail
+        SetStarColor(explosionPS, c);
+        if (skyGlowPS != null) { var glowMain = skyGlowPS.main; glowMain.startColor = new Color(c.r, c.g, c.b, 0.005f); }
+        if (smokePS != null) { var smokeMain = smokePS.main; smokeMain.startColor = new Color(c.r * 0.5f + 0.2f, c.g * 0.5f + 0.2f, c.b * 0.5f + 0.2f, 0.3f); }
+        if (explosionLight != null) explosionLight.color = c;
 
-        // jasne kolory (zielony, pomarańczowy) dostają słabsze światło, ciemniejsze (czerwony, niebieski) mocniejsze
-        float jasnoscKoloru = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-        szczytSwiatla = silaSwiatla * Mathf.Clamp(referencyjnaJasnosc / Mathf.Max(0.05f, jasnoscKoloru), 0.4f, 1.3f);
+        // bright colours (green, orange) get a weaker light, darker ones (red, blue) a stronger one
+        float colorBrightness = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        peakLight = lightIntensity * Mathf.Clamp(referenceBrightness / Mathf.Max(0.05f, colorBrightness), 0.4f, 1.3f);
 
-        aktualnaPredkosc = predkoscPoczatkowa; czyLeci = true; wybuchOdpalony = false;
-        if (zrodloLotu != null && dzwiekLotu != null) { zrodloLotu.clip = dzwiekLotu; zrodloLotu.Play(); }
-        smugaPS.Clear(); smugaPS.Play();
+        currentSpeed = initialSpeed; isFlying = true; exploded = false;
+        if (flightSource != null && flightSound != null) { flightSource.clip = flightSound; flightSource.Play(); }
+        trailPS.Clear(); trailPS.Play();
         Destroy(gameObject, 8f);
     }
+
+    // ---- TEMPORARY legacy names, only for UnityEvent buttons in the old Canvas. ----
+    // Delete these two methods once the old Canvas is removed.
+    public void UstawKolorIOdpal(string kolor) { Launch(kolor); }
+    public void PrzelaczWegiel() { ToggleCharcoal(); }
 }

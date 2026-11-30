@@ -1,36 +1,37 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class FireworkButton : Interactive
 {
-    public enum Typ { Kolor, EfektWegiel, EfektStrobe, EfektIskry }
+    public enum ButtonType { Color, EffectCharcoal, EffectStrobe, EffectSparks }
 
-    [Header("Co robi ten przycisk")]
-    public FireworkController wyrzutnia;   // Raquet ze sceny
-    public Typ typ = Typ.Kolor;
-    public string kolor = "red";           // tylko dla typu Kolor: red, orange, green, blue
+    [Header("What this button does")]
+    [FormerlySerializedAs("wyrzutnia")] public FireworkController launcher;   // the launcher (Raquet) from the scene
+    [FormerlySerializedAs("typ")] public ButtonType type = ButtonType.Color;
+    [FormerlySerializedAs("kolor")] public string color = "red";               // only for type Color: red, orange, green, blue
 
     public new void Interact()
     {
-        if (wyrzutnia == null) return;
+        if (launcher == null) return;
 
-        switch (typ)
+        switch (type)
         {
-            case Typ.Kolor:       wyrzutnia.UstawKolorIOdpal(kolor); break;
-            case Typ.EfektWegiel: wyrzutnia.PrzelaczEfekt(EfektFajerwerku.Wegiel); break;
-            case Typ.EfektStrobe: wyrzutnia.PrzelaczEfekt(EfektFajerwerku.Strobe); break;
-            case Typ.EfektIskry:  wyrzutnia.PrzelaczEfekt(EfektFajerwerku.Iskry); break;
+            case ButtonType.Color:          launcher.Launch(color); break;
+            case ButtonType.EffectCharcoal: launcher.ToggleEffect(FireworkEffect.Charcoal); break;
+            case ButtonType.EffectStrobe:   launcher.ToggleEffect(FireworkEffect.Strobe); break;
+            case ButtonType.EffectSparks:   launcher.ToggleEffect(FireworkEffect.Sparks); break;
         }
     }
 
 #if UNITY_EDITOR
-    // Tylko do testów w edytorze: kliknięcie myszą w przycisk w Game view.
+    // Editor testing only: click the button with the mouse in the Game view.
     void Update()
     {
-        var mysz = UnityEngine.InputSystem.Mouse.current;
-        if (mysz == null || !mysz.leftButton.wasPressedThisFrame || Camera.main == null) return;
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse == null || !mouse.leftButton.wasPressedThisFrame || Camera.main == null) return;
 
-        Ray promien = Camera.main.ScreenPointToRay(mysz.position.ReadValue());
-        if (Physics.Raycast(promien, out RaycastHit trafienie) && trafienie.collider.gameObject == gameObject)
+        Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+        if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.gameObject == gameObject)
         {
             Interact();
         }
