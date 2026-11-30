@@ -4915,8 +4915,9 @@ MonoBehaviour:
   jestWyrzutnia: 1
   predkoscPoczatkowa: 10
   hamowanie: 3.75
-  silaSwiatla: 4
-  predkoscGasniecia: 8
+  silaSwiatla: 2
+  czasNarastania: 0.12
+  predkoscGasniecia: 1.6
   jasnoscGwiazd: 1
   poczatekGasniecia: 0.7
   weglowyEfekt: 0
@@ -4939,7 +4940,7 @@ Light:
   m_Type: 2
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 1
-  m_Range: 40
+  m_Range: 60
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}

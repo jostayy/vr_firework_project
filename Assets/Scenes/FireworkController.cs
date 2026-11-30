@@ -12,12 +12,16 @@ public class FireworkController : MonoBehaviour
     public float hamowanie = 7f;
 
     [Header("Światło Wybuchu")]
-    public float silaSwiatla = 2f;
-    public float predkoscGasniecia = 12f;
+    public float silaSwiatla = 0.8f;          // szczyt błysku (1-2 to już bardzo mocno)
+    public float czasNarastania = 0.12f;      // ile sekund światło "rozbłyska" do szczytu
+    public float predkoscGasniecia = 1.6f;    // jak szybko gaśnie (jednostki intensywności na sekundę)
+    [Tooltip("Do tej jasności wyrównujemy kolory: zielony i pomarańczowy są jaśniejsze od czerwonego, więc dostają słabsze światło")]
+    public float referencyjnaJasnosc = 0.5f;
 
     [Header("Wygląd gwiazd")]
     [Range(0.3f, 1f)] public float jasnoscGwiazd = 1f;          // 1 = pełny kolor, mniej = ciemniej
     [Range(0.1f, 0.9f)] public float poczatekGasniecia = 0.6f;  // kiedy zaczynają gasnąć (ułamek życia)
+    [Range(0f, 1f)] public float rozjasnieniePoczatku = 0.35f;  // 0 = gwiazdy od razu w kolorze, 1 = biały błysk na starcie
 
     [Header("Efekty (można łączyć)")]
     public bool weglowyEfekt = false;
@@ -45,6 +49,11 @@ public class FireworkController : MonoBehaviour
     private ParticleSystem iskryPS;     // Explosion/IskryTytan
     private Light swiatloWybuchu;
     private bool wybuchOdpalony = false;
+
+    // błysk światła: narasta, potem gaśnie
+    private bool swiatloAktywne = false;
+    private float swiatloStart = 0f;
+    private float szczytSwiatla = 0.8f;   // szczyt błysku dla tego koloru (po wyrównaniu jasności)
 
     ParticleSystem Znajdz(string sciezka)
     {
@@ -95,7 +104,7 @@ public class FireworkController : MonoBehaviour
                     if (weglowyEfekt && kurtynaPS != null) kurtynaPS.Play();
                     if (strobeEfekt && strobePS != null) strobePS.Play();
                     if (iskryEfekt && iskryPS != null) iskryPS.Play();
-                    if (swiatloWybuchu != null) swiatloWybuchu.intensity = silaSwiatla;
+                    if (swiatloWybuchu != null) { swiatloStart = Time.time; swiatloAktywne = true; }
 
                     if (zrodloLotu != null) zrodloLotu.Stop();
                     if (zrodloWybuchu != null && dzwiekWybuchu != null)
@@ -109,8 +118,20 @@ public class FireworkController : MonoBehaviour
                 }
             }
         }
-        if (wybuchOdpalony && swiatloWybuchu != null && swiatloWybuchu.intensity > 0)
-            swiatloWybuchu.intensity = Mathf.Max(0f, swiatloWybuchu.intensity - predkoscGasniecia * Time.deltaTime);
+
+        // błysk: łagodne narastanie do szczytu, potem wygaszanie
+        if (swiatloAktywne && swiatloWybuchu != null)
+        {
+            float t = Time.time - swiatloStart;
+            float wartosc;
+            if (t < czasNarastania)
+                wartosc = szczytSwiatla * (t / Mathf.Max(0.0001f, czasNarastania));
+            else
+                wartosc = Mathf.Max(0f, szczytSwiatla - (t - czasNarastania) * predkoscGasniecia);
+
+            swiatloWybuchu.intensity = wartosc;
+            if (t > czasNarastania && wartosc <= 0f) swiatloAktywne = false;
+        }
     }
 
     public void PrzelaczEfekt(EfektFajerwerku efekt)
@@ -167,8 +188,9 @@ public class FireworkController : MonoBehaviour
         Color ciemny = new Color(c.r * 0.12f, c.g * 0.12f, c.b * 0.12f, 1f);
 
         var g = new Gradient();
+        Color start = Color.Lerp(c, Color.white, rozjasnieniePoczatku);
         g.SetKeys(
-            new[] { new GradientColorKey(Color.white, 0f),
+            new[] { new GradientColorKey(start, 0f),
                     new GradientColorKey(jasny, 0.15f),
                     new GradientColorKey(jasny, poczatekGasniecia),
                     new GradientColorKey(ciemny, 1f) },
@@ -187,6 +209,11 @@ public class FireworkController : MonoBehaviour
         if (glowPS != null) { var glowMain = glowPS.main; glowMain.startColor = new Color(c.r, c.g, c.b, 0.005f); }
         if (dymPS != null) { var dymMain = dymPS.main; dymMain.startColor = new Color(c.r*0.5f+0.2f, c.g*0.5f+0.2f, c.b*0.5f+0.2f, 0.3f); }
         if (swiatloWybuchu != null) swiatloWybuchu.color = c;
+
+        // jasne kolory (zielony, pomarańczowy) dostają słabsze światło, ciemniejsze (czerwony, niebieski) mocniejsze
+        float jasnoscKoloru = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        szczytSwiatla = silaSwiatla * Mathf.Clamp(referencyjnaJasnosc / Mathf.Max(0.05f, jasnoscKoloru), 0.4f, 1.3f);
+
         aktualnaPredkosc = predkoscPoczatkowa; czyLeci = true; wybuchOdpalony = false;
         if (zrodloLotu != null && dzwiekLotu != null) { zrodloLotu.clip = dzwiekLotu; zrodloLotu.Play(); }
         smugaPS.Clear(); smugaPS.Play();
