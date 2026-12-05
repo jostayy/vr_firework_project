@@ -860,7 +860,6 @@ MonoBehaviour:
   ball: {fileID: 1321542924}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &30771237
@@ -7094,7 +7093,6 @@ MonoBehaviour:
   ball: {fileID: 1621926861}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &328182925
@@ -21598,7 +21596,6 @@ MonoBehaviour:
   ball: {fileID: 1925709840}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &720301542
@@ -37053,7 +37050,6 @@ MonoBehaviour:
   ball: {fileID: 1673497441}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &1408611590
@@ -40317,6 +40313,9 @@ MonoBehaviour:
   stateName: roll
   rolling: {fileID: 27446971}
   containers: []
+  maxColors: 3
+  powderLayer: {fileID: 801233565}
+  layerSplitAxis: 0
   player: {fileID: 907292808}
   minDistance: 10
   fuseDelay: 3
@@ -41133,7 +41132,6 @@ MonoBehaviour:
   ball: {fileID: 2082847491}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &1608318637
@@ -47975,7 +47973,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0, z: 12}
-  m_LocalScale: {x: 11, y: 11, z: 11}
+  m_LocalScale: {x: 20, y: 20, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -48854,7 +48852,6 @@ MonoBehaviour:
   ball: {fileID: 173491429}
   powder: {fileID: 405225963}
   pourPoint: {fileID: 1197214974}
-  powderLayer: {fileID: 801233565}
   flightTime: 0.6
   pourTime: 1.5
 --- !u!65 &1905459541

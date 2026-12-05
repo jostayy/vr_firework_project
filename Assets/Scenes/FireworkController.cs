@@ -174,9 +174,15 @@ public class FireworkController : MonoBehaviour
     }
 
     // Spawns a rocket from the launcher with the currently toggled effects.
-    public void Launch(string color) { Launch(color, charcoalEffect, strobeEffect, sparksEffect); }
+    public void Launch(string color) { Launch(new[] { color }, charcoalEffect, strobeEffect, sparksEffect); }
 
     public void Launch(string color, bool withCharcoal, bool withStrobe, bool withSparks)
+    {
+        Launch(new[] { color }, withCharcoal, withStrobe, withSparks);
+    }
+
+    // Several colours: every star of the explosion gets one of them at random.
+    public void Launch(string[] colors, bool withCharcoal, bool withStrobe, bool withSparks)
     {
         if (!isLauncher) return;
         Vector3 randomPosition = transform.position + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
@@ -185,7 +191,41 @@ public class FireworkController : MonoBehaviour
         FireworkController rocket = newRocket.GetComponent<FireworkController>();
         rocket.isLauncher = false;
         rocket.charcoalEffect = withCharcoal; rocket.strobeEffect = withStrobe; rocket.sparksEffect = withSparks;
-        rocket.Fire(color);
+        rocket.Fire(colors);
+    }
+
+    // Several colours in one rocket: each star gets one of the colours at random (real particles of different colours).
+    void SetMixedStarColor(ParticleSystem ps, Color[] colors)
+    {
+        int n = colors.Length;
+
+        // a "fixed" gradient has hard colour bands, and a random pick along it chooses one colour for each star
+        var starColors = new Gradient();
+        starColors.mode = GradientMode.Fixed;
+        var colorKeys = new GradientColorKey[n];
+        for (int i = 0; i < n; i++)
+        {
+            Color c = colors[i];
+            colorKeys[i] = new GradientColorKey(new Color(c.r * starBrightness, c.g * starBrightness, c.b * starBrightness, 1f), (i + 1f) / n);
+        }
+        starColors.SetKeys(colorKeys, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+
+        var main = ps.main;
+        var startColor = new ParticleSystem.MinMaxGradient(starColors);
+        startColor.mode = ParticleSystemGradientMode.RandomColor;
+        main.startColor = startColor;
+
+        // over the lifetime the stars only fade (the colour itself comes from the start colour)
+        var col = ps.colorOverLifetime; col.enabled = true;
+        var fade = new Gradient();
+        fade.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f),
+                    new GradientColorKey(Color.white, fadeStart),
+                    new GradientColorKey(new Color(0.12f, 0.12f, 0.12f), 1f) },
+            new[] { new GradientAlphaKey(1f, 0f),
+                    new GradientAlphaKey(0.7f, fadeStart),
+                    new GradientAlphaKey(0f, 1f) });
+        col.color = fade;
     }
 
     void SetStarColor(ParticleSystem ps, Color c)
@@ -210,12 +250,24 @@ public class FireworkController : MonoBehaviour
     }
 
     // Starts the flight of this rocket (called on the spawned copy).
-    public void Fire(string color)
+    public void Fire(string color) { Fire(new[] { color }); }
+
+    public void Fire(string[] colors)
     {
         trailPS.gameObject.SetActive(true);
-        Color c = ElementColors.FromName(color);
+        if (colors == null || colors.Length == 0) colors = new[] { "white" };
+
+        Color[] starColors = new Color[colors.Length];
+        Color c = Color.black;                      // for sky glow, smoke and light: the average of the colours
+        for (int i = 0; i < colors.Length; i++)
+        {
+            starColors[i] = ElementColors.FromName(colors[i]);
+            c += starColors[i];
+        }
+        c = new Color(c.r / colors.Length, c.g / colors.Length, c.b / colors.Length, 1f);
         var trailMain = trailPS.main; trailMain.startColor = new Color(1f, 0.7f, 0.3f); // golden tail
-        SetStarColor(explosionPS, c);
+        if (starColors.Length == 1) SetStarColor(explosionPS, starColors[0]);
+        else SetMixedStarColor(explosionPS, starColors);
         if (skyGlowPS != null) { var glowMain = skyGlowPS.main; glowMain.startColor = new Color(c.r, c.g, c.b, 0.005f); }
         if (smokePS != null) { var smokeMain = smokePS.main; smokeMain.startColor = new Color(c.r * 0.5f + 0.2f, c.g * 0.5f + 0.2f, c.b * 0.5f + 0.2f, 0.3f); }
         if (explosionLight != null) explosionLight.color = c;
