@@ -14,6 +14,9 @@ public class ElementContainer : Interactive
     [FormerlySerializedAs("czasLotu")] public float flightTime = 0.6f;
     [FormerlySerializedAs("czasSypania")] public float pourTime = 1.5f;
 
+    [Header("Sound (optional)")]
+    public AudioClip pourSound;      // played when the powder starts to pour
+
     Vector3 homePosition;
 
     void Awake()
@@ -81,6 +84,8 @@ public class ElementContainer : Interactive
             powder.Clear();
             powder.Play();
         }
+
+        if (pourSound != null) AudioSource.PlayClipAtPoint(pourSound, target);
 
         // a segment in this colour grows on the paper
         assembly.PowderLanded(color, pourTime);

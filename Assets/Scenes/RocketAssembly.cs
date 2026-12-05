@@ -41,6 +41,12 @@ public class RocketAssembly : MonoBehaviour
     [Header("Messages (optional)")]
     [FormerlySerializedAs("komunikat")] public TMP_Text messageText;
 
+    [Header("Sounds (optional)")]
+    public AudioClip rollSound;        // the paper is rolled
+    public AudioClip transportSound;   // the rockets are carried to the launch site
+    public AudioClip tickSound;        // every second of the countdown
+    [Range(0f, 1f)] public float soundVolume = 1f;
+
     struct LoadedRocket { public string[] colors; public bool charcoal, strobe, sparks; }
 
     readonly List<LoadedRocket> queue = new List<LoadedRocket>();       // rockets on the rack at the workshop
@@ -50,6 +56,7 @@ public class RocketAssembly : MonoBehaviour
     readonly List<string> landedColors = new List<string>();     // colours whose powder is already on the paper
     readonly List<GameObject> segments = new List<GameObject>();
     bool rollingNow, launching, carrying;
+    AudioSource audioSource;
     float clipLength = 2f;
 
     // data of the template strip
@@ -78,6 +85,11 @@ public class RocketAssembly : MonoBehaviour
             animator.Update(0f);
             animator.speed = 0f;
         }
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;   // 2D: always equally loud
+
         PrepareLayer();
         RefreshRack();
         ShowMessage("");
@@ -126,6 +138,7 @@ public class RocketAssembly : MonoBehaviour
     {
         rollingNow = true;
         foreach (var s in segments) if (s != null) s.SetActive(false);   // the powder disappears into the rolling paper
+        PlaySound(rollSound);
 
         if (rolling != null)
         {
@@ -179,6 +192,7 @@ public class RocketAssembly : MonoBehaviour
     {
         carrying = true;
         ShowMessage("Carrying the rockets to the launch site...");
+        PlaySound(transportSound);
 
         int n = queue.Count;
         Vector3 rackOrigin = readyRockets[0].transform.position;
@@ -255,6 +269,7 @@ public class RocketAssembly : MonoBehaviour
         for (int t = Mathf.CeilToInt(fuseDelay); t > 0; t--)
         {
             ShowMessage("Launching in " + t + "...  choose a place to watch");
+            PlaySound(tickSound);
             yield return new WaitForSeconds(1f);
         }
         ShowMessage("");
@@ -297,6 +312,11 @@ public class RocketAssembly : MonoBehaviour
         if (readyRockets == null) return;
         for (int i = 0; i < readyRockets.Length; i++)
             if (readyRockets[i] != null) readyRockets[i].SetActive(i < queue.Count);
+    }
+
+    void PlaySound(AudioClip clip)
+    {
+        if (clip != null && audioSource != null) audioSource.PlayOneShot(clip, soundVolume);
     }
 
     void ShowMessage(string text)

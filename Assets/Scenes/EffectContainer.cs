@@ -22,6 +22,9 @@ public class EffectContainer : Interactive
     public float flightTime = 0.6f;
     public float pourTime = 1f;
 
+    [Header("Sound (optional)")]
+    public AudioClip pourSound;                // played when the effect reaches the paper
+
     Vector3 homePosition;
     Vector3 layerScale = Vector3.one;
     Coroutine running;
@@ -107,6 +110,8 @@ public class EffectContainer : Interactive
             }
             ballTransform.position = target;
         }
+
+        if (pourSound != null) AudioSource.PlayClipAtPoint(pourSound, target);
 
         // the powder stream is shared with the salts - do not touch it while a salt is pouring
         usedPowder = false;
