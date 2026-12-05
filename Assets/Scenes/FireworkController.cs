@@ -32,6 +32,10 @@ public class FireworkController : MonoBehaviour
     [FormerlySerializedAs("wskaznikStrobe")] public GameObject strobeIndicator;
     [FormerlySerializedAs("wskaznikIskry")] public GameObject sparksIndicator;
 
+    [Header("Where rockets take off")]
+    [Tooltip("Added to the position of the rack slot (Rocket_1...8) where a rocket starts. Use it if the rockets start too high or too low.")]
+    public Vector3 slotSpawnOffset = Vector3.zero;
+
     [Header("Sounds")]
     [FormerlySerializedAs("dzwiekLotu")] public AudioClip flightSound;
     [FormerlySerializedAs("dzwiekWybuchu")] public AudioClip explosionSound;
@@ -184,10 +188,26 @@ public class FireworkController : MonoBehaviour
     // Several colours: every star of the explosion gets one of them at random.
     public void Launch(string[] colors, bool withCharcoal, bool withStrobe, bool withSparks)
     {
+        Launch(colors, withCharcoal, withStrobe, withSparks, null);
+    }
+
+    // slot = the place on the rack where the rocket takes off (null = near the launcher, like before)
+    public void Launch(string[] colors, bool withCharcoal, bool withStrobe, bool withSparks, Transform slot)
+    {
         if (!isLauncher) return;
-        Vector3 randomPosition = transform.position + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
-        Quaternion randomTilt = transform.rotation * Quaternion.Euler(Random.Range(-15f, 15f), 0, Random.Range(-15f, 15f));
-        GameObject newRocket = Instantiate(gameObject, randomPosition, randomTilt);
+        Vector3 startPosition;
+        Quaternion startRotation;
+        if (slot != null)
+        {
+            startPosition = slot.position + slotSpawnOffset;
+            startRotation = transform.rotation;
+        }
+        else
+        {
+            startPosition = transform.position + new Vector3(Random.Range(-1f, 1f), 0, Random.Range(-1f, 1f));
+            startRotation = transform.rotation * Quaternion.Euler(Random.Range(-15f, 15f), 0, Random.Range(-15f, 15f));
+        }
+        GameObject newRocket = Instantiate(gameObject, startPosition, startRotation);
         FireworkController rocket = newRocket.GetComponent<FireworkController>();
         rocket.isLauncher = false;
         rocket.charcoalEffect = withCharcoal; rocket.strobeEffect = withStrobe; rocket.sparksEffect = withSparks;

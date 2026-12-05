@@ -852,7 +852,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -3480,27 +3480,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6
+      value: -4.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8
+      value: 6.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5864,27 +5864,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6
+      value: -4.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.5
+      value: 4.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7085,7 +7085,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -7305,27 +7305,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6
+      value: -4.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.25
+      value: 5.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13700,6 +13700,81 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3cdafb3c2f54d434894928d72d282874, type: 3}
+--- !u!1001 &415813845
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.124999985
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.125
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.12499999
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.226356
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.6302602
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.53514
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.18343791
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.17427091
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.6663479
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7013991
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 87.064
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 209.313
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      propertyPath: m_Name
+      value: TransportButton
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1851815964}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1851815963}
+  m_SourcePrefab: {fileID: 100100000, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
 --- !u!1001 &416221826
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14230,7 +14305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d118b8c974761840adc94fe558d5f76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectContainer
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   launcher: {fileID: 1755902413}
@@ -14254,27 +14329,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.75
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 5.75
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -15632,27 +15707,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6
+      value: -4.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 5.75
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -21588,7 +21663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -21947,7 +22022,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d118b8c974761840adc94fe558d5f76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectContainer
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   launcher: {fileID: 1755902413}
@@ -23093,7 +23168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d841b960a99bec41b3cd6e6d62b191a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrzyciskLaunch
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -25122,27 +25197,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.75
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8
+      value: 6.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -30349,7 +30424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d118b8c974761840adc94fe558d5f76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectContainer
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   launcher: {fileID: 1755902413}
@@ -35949,27 +36024,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.75
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.25
+      value: 5.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -37042,7 +37117,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -39260,6 +39335,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 60f79905accf3b24fa0114b941f1aac0, type: 3}
+--- !u!1 &1522060789
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1522060790}
+  m_Layer: 0
+  m_Name: LaunchSite
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1522060790
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1522060789}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.10351002, y: 1.75, z: 27.35906}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1522979446 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3356751432537613521, guid: ffbddc4ef9676cc419e81e06aaa836d8, type: 3}
@@ -40320,6 +40426,8 @@ MonoBehaviour:
   minDistance: 10
   fuseDelay: 3
   delayBetweenRockets: 0.6
+  launchSite: {fileID: 1522060790}
+  carryTime: 2.5
   maxRockets: 8
   readyRockets:
   - {fileID: 719354244}
@@ -41124,7 +41232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -44627,27 +44735,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.1
+      value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.75
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.5
+      value: 4.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: abf0e58a784e484418a45c06defbdbdf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -47556,6 +47664,48 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5202732821079344928, guid: cebfacc247a640945a2c30b442202fca, type: 3}
   m_PrefabInstance: {fileID: 437671442}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1851815962 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 05225b919ebfd4444a43053f4ee568fa, type: 3}
+  m_PrefabInstance: {fileID: 415813845}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1851815963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851815962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e6b8398244bd04abad88342598a100, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransportButton
+  interactModeOverride: 3
+  twistMultiplierOverride: 0
+  dwellTimerOverride: 0
+  assembly: {fileID: 1555042268}
+--- !u!135 &1851815964
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851815962}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 2.5
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1852451258
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48844,7 +48994,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ffbb2641671d74e912d3fd5f971d43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PojemnikPierwiastka
-  interactModeOverride: 3
+  interactModeOverride: 2
   twistMultiplierOverride: 0
   dwellTimerOverride: 0
   assembly: {fileID: 1555042268}
@@ -54321,15 +54471,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5065130480273856616, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: 5065130480273856616, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.25
       objectReference: {fileID: 0}
     - target: {fileID: 5065130480273856616, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 27.7
+      value: 25.95
       objectReference: {fileID: 0}
     - target: {fileID: 5065130480273856616, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -54399,6 +54549,7 @@ SceneRoots:
   - {fileID: 543450652847405586}
   - {fileID: 543450653485426192}
   - {fileID: 659829214}
+  - {fileID: 415813845}
   - {fileID: 1863008121}
   - {fileID: 1555042269}
   - {fileID: 766791014}
@@ -54410,3 +54561,4 @@ SceneRoots:
   - {fileID: 1465658019}
   - {fileID: 176322858}
   - {fileID: 771045276}
+  - {fileID: 1522060790}

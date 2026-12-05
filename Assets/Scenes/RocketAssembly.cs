@@ -29,6 +29,11 @@ public class RocketAssembly : MonoBehaviour
     [FormerlySerializedAs("opoznienieLontu")] public float fuseDelay = 3f;
     [FormerlySerializedAs("odstepMiedzyRakietami")] public float delayBetweenRockets = 0.6f;
 
+    [Header("Launch site (optional)")]
+    [Tooltip("An empty object far from the workshop, in the safe launching zone. If set, the rockets from the rack are carried there (TRANSPORT button) and fired from there.")]
+    public Transform launchSite;
+    public float carryTime = 2.5f;
+
     [Header("Rack")]
     [FormerlySerializedAs("maksRakiet")] public int maxRockets = 8;
     [FormerlySerializedAs("gotoweRakiety")] public GameObject[] readyRockets;
@@ -38,11 +43,13 @@ public class RocketAssembly : MonoBehaviour
 
     struct LoadedRocket { public string[] colors; public bool charcoal, strobe, sparks; }
 
-    readonly List<LoadedRocket> queue = new List<LoadedRocket>();
+    readonly List<LoadedRocket> queue = new List<LoadedRocket>();       // rockets on the rack at the workshop
+    readonly List<LoadedRocket> siteQueue = new List<LoadedRocket>();   // rockets already carried to the launch site
+    readonly List<GameObject> siteVisuals = new List<GameObject>();     // their models at the launch site
     readonly List<string> selectedColors = new List<string>();   // colours chosen for the rocket that is being made
     readonly List<string> landedColors = new List<string>();     // colours whose powder is already on the paper
     readonly List<GameObject> segments = new List<GameObject>();
-    bool rollingNow, launching;
+    bool rollingNow, launching, carrying;
     float clipLength = 2f;
 
     // data of the template strip
@@ -108,10 +115,10 @@ public class RocketAssembly : MonoBehaviour
 
     public void Roll()
     {
-        if (rollingNow || launching) return;
+        if (rollingNow || launching || carrying) return;
         if (selectedColors.Count == 0) { ShowMessage("Choose a metal salt first"); return; }
         if (rollingBlocked) { ShowMessage("Wait, the powder is still pouring"); return; }
-        if (queue.Count >= maxRockets) { ShowMessage("Rack is full - launch the rockets"); return; }
+        if (queue.Count >= maxRockets) { ShowMessage(launchSite != null ? "Rack is full - transport the rockets to the launch site" : "Rack is full - launch the rockets"); return; }
         StartCoroutine(RollCoroutine());
     }
 
@@ -157,14 +164,81 @@ public class RocketAssembly : MonoBehaviour
         rollingNow = false;
     }
 
+    // TRANSPORT button: the rockets from the rack are carried to the safe launch site.
+    public void Transport()
+    {
+        if (rollingNow || launching || carrying) return;
+        if (launchSite == null) { ShowMessage("No launch site is set"); return; }
+        if (queue.Count == 0) { ShowMessage("No rockets on the rack - roll the paper first"); return; }
+        if (siteQueue.Count + queue.Count > maxRockets) { ShowMessage("The launch site is full - launch the rockets first"); return; }
+        if (readyRockets == null || readyRockets.Length < queue.Count || readyRockets[0] == null) return;
+        StartCoroutine(TransportCoroutine());
+    }
+
+    IEnumerator TransportCoroutine()
+    {
+        carrying = true;
+        ShowMessage("Carrying the rockets to the launch site...");
+
+        int n = queue.Count;
+        Vector3 rackOrigin = readyRockets[0].transform.position;
+        var movers = new List<Transform>();
+        var from = new List<Vector3>();
+        var to = new List<Vector3>();
+
+        for (int i = 0; i < n; i++)
+        {
+            GameObject rackRocket = readyRockets[i];
+            // a copy of the rocket travels, the rack rocket disappears at once
+            GameObject copy = Instantiate(rackRocket, rackRocket.transform.parent);
+            copy.name = "SiteRocket";
+            copy.SetActive(true);
+            copy.transform.SetPositionAndRotation(rackRocket.transform.position, rackRocket.transform.rotation);
+
+            int layoutSlot = Mathf.Min(siteQueue.Count + i, readyRockets.Length - 1);
+            Vector3 offset = readyRockets[layoutSlot].transform.position - rackOrigin;
+
+            movers.Add(copy.transform);
+            from.Add(copy.transform.position);
+            to.Add(launchSite.position + offset);
+            siteVisuals.Add(copy);
+        }
+        siteQueue.AddRange(queue);
+        queue.Clear();
+        RefreshRack();
+
+        float elapsed = 0f;
+        while (elapsed < carryTime)
+        {
+            elapsed += Time.deltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.01f, carryTime));
+            for (int i = 0; i < movers.Count; i++)
+                if (movers[i] != null) movers[i].position = Vector3.Lerp(from[i], to[i], k);
+            yield return null;
+        }
+        for (int i = 0; i < movers.Count; i++)
+            if (movers[i] != null) movers[i].position = to[i];
+
+        ShowMessage("Rockets at the launch site: " + siteQueue.Count);
+        carrying = false;
+    }
+
     public void Launch()
     {
-        if (rollingNow || launching) return;
-        if (queue.Count == 0) { ShowMessage("No rockets - roll the paper first"); return; }
+        if (rollingNow || launching || carrying) return;
 
-        if (player != null && launcher != null)
+        bool fromSite = launchSite != null;
+        int available = fromSite ? siteQueue.Count : queue.Count;
+        if (available == 0)
         {
-            Vector3 d = player.position - launcher.transform.position;
+            ShowMessage(fromSite && queue.Count > 0 ? "Transport the rockets to the launch site first" : "No rockets - roll the paper first");
+            return;
+        }
+
+        Transform site = fromSite ? launchSite : (launcher != null ? launcher.transform : null);
+        if (player != null && site != null)
+        {
+            Vector3 d = player.position - site.position;
             d.y = 0;
             if (d.magnitude < minDistance)
             {
@@ -172,10 +246,10 @@ public class RocketAssembly : MonoBehaviour
                 return;
             }
         }
-        StartCoroutine(LaunchCoroutine());
+        StartCoroutine(LaunchCoroutine(fromSite));
     }
 
-    IEnumerator LaunchCoroutine()
+    IEnumerator LaunchCoroutine(bool fromSite)
     {
         launching = true;
         for (int t = Mathf.CeilToInt(fuseDelay); t > 0; t--)
@@ -185,15 +259,36 @@ public class RocketAssembly : MonoBehaviour
         }
         ShowMessage("");
 
-        var copy = new List<LoadedRocket>(queue);
-        queue.Clear();
-        RefreshRack();
-
-        foreach (var r in copy)
+        // the rockets that will be fired, and the objects they take off from
+        var fire = new List<LoadedRocket>(fromSite ? siteQueue : queue);
+        var models = new List<GameObject>();
+        if (fromSite)
         {
-            launcher.Launch(r.colors, r.charcoal, r.strobe, r.sparks);
+            models.AddRange(siteVisuals);
+            siteQueue.Clear();
+            siteVisuals.Clear();
+        }
+        else
+        {
+            for (int i = 0; i < fire.Count; i++)
+                models.Add(readyRockets != null && i < readyRockets.Length ? readyRockets[i] : null);
+            queue.Clear();
+        }
+
+        for (int i = 0; i < fire.Count; i++)
+        {
+            GameObject model = i < models.Count ? models[i] : null;
+            Transform slot = model != null ? model.transform : null;
+            var rocket = fire[i];
+            launcher.Launch(rocket.colors, rocket.charcoal, rocket.strobe, rocket.sparks, slot);   // the rocket takes off from its place
+            if (model != null)
+            {
+                if (fromSite) Destroy(model); else model.SetActive(false);
+            }
             yield return new WaitForSeconds(delayBetweenRockets);
         }
+
+        RefreshRack();
         launching = false;
     }
 
