@@ -7,6 +7,7 @@ public class LaunchButton : Interactive
 
     public new void Interact()
     {
+        GameSounds.Click();
         if (assembly != null) assembly.Launch();
     }
 

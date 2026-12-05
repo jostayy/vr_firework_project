@@ -7,6 +7,7 @@ public class TransportButton : Interactive
 
     public new void Interact()
     {
+        GameSounds.Click();
         if (assembly != null) assembly.Transport();
     }
 

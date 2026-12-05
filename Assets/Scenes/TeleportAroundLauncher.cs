@@ -14,6 +14,7 @@ public class TeleportAroundLauncher : Interactive
     public new void Interact()
     {
         if (player == null || launcher == null) return;
+        GameSounds.Click();
 
         Vector3 center = launcher.transform.position;
         Vector3 direction = Quaternion.Euler(0f, directionDegrees, 0f) * Vector3.forward;

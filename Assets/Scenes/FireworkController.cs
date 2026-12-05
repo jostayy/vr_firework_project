@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -39,6 +40,10 @@ public class FireworkController : MonoBehaviour
     [Header("Sounds")]
     [FormerlySerializedAs("dzwiekLotu")] public AudioClip flightSound;
     [FormerlySerializedAs("dzwiekWybuchu")] public AudioClip explosionSound;
+    [Tooltip("Crackling of the sparks, played a moment after the bang. Louder when the charcoal or titanium effect is on.")]
+    public AudioClip crackleSound;
+    [Range(0f, 1f)] public float crackleVolume = 0.6f;
+    public float crackleDelay = 0.5f;          // seconds after the bang
     private AudioSource flightSource;
     private AudioSource explosionSource;
 
@@ -131,6 +136,7 @@ public class FireworkController : MonoBehaviour
                         explosionSource.clip = explosionSound;
                         explosionSource.PlayDelayed(distance / 343f);   // speed of sound delay
                     }
+                    if (crackleSound != null) StartCoroutine(CrackleRoutine());
                     exploded = true;
                 }
             }
@@ -149,6 +155,27 @@ public class FireworkController : MonoBehaviour
             explosionLight.intensity = value;
             if (t > lightRiseTime && value <= 0f) lightActive = false;
         }
+    }
+
+    // Crackle of the falling sparks: 3D sound at the place of the explosion, a little after the bang.
+    IEnumerator CrackleRoutine()
+    {
+        Vector3 position = transform.position;
+        Transform cam = Camera.main != null ? Camera.main.transform : null;
+        float distance = cam != null ? Vector3.Distance(cam.position, position) : 0f;
+        yield return new WaitForSeconds(distance / 343f + crackleDelay);   // speed of sound plus a short pause
+
+        var go = new GameObject("Crackle");
+        go.transform.position = position;
+        var source = go.AddComponent<AudioSource>();
+        source.clip = crackleSound;
+        source.spatialBlend = 1f;
+        source.minDistance = 5f;
+        source.maxDistance = 120f;
+        source.pitch = Random.Range(0.9f, 1.1f);   // so that several rockets do not sound identical
+        source.volume = crackleVolume * ((charcoalEffect || sparksEffect) ? 1f : 0.5f);
+        source.Play();
+        Destroy(go, crackleSound.length / source.pitch + 0.2f);
     }
 
     public void ToggleEffect(FireworkEffect effect)

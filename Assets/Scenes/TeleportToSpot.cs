@@ -9,6 +9,7 @@ public class TeleportToSpot : Interactive
     public new void Interact()
     {
         if (player == null || target == null) return;
+        GameSounds.Click();
 
         var cc = player.GetComponent<CharacterController>();
         if (cc != null) cc.enabled = false;
