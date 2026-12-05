@@ -106,6 +106,7 @@ public class RocketAssembly : MonoBehaviour
 
         selectedColor = "";
         foreach (var c in containers) if (c != null) c.Clear();
+        launcher.ClearEffects();   // the effects are used up by this rocket
 
         if (rolling == null)
         {

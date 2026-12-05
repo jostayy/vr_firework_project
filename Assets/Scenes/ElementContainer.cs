@@ -55,7 +55,7 @@ public class ElementContainer : Interactive
 
     IEnumerator Sequence()
     {
-        Color c = ColorFromName(color);
+        Color c = ElementColors.FromName(color);
         assembly.rollingBlocked = true;
 
         Transform ballTransform = ball != null ? ball.transform : null;
@@ -124,19 +124,6 @@ public class ElementContainer : Interactive
         }
         if (powderLayer != null) powderLayer.SetActive(false);
         if (powder != null) powder.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-    }
-
-    static Color ColorFromName(string name)
-    {
-        switch (name)
-        {
-            case "red": return new Color(1f, 0.15f, 0.1f);
-            case "orange": return new Color(1f, 0.5f, 0.1f);
-            case "yellow": return new Color(1f, 0.9f, 0.2f);
-            case "green": return new Color(0.2f, 1f, 0.3f);
-            case "blue": return new Color(0.25f, 0.5f, 1f);
-            default: return Color.white;
-        }
     }
 
     void Update()

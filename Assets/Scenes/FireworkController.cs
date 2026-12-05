@@ -159,6 +159,13 @@ public class FireworkController : MonoBehaviour
     }
     public void ToggleCharcoal() { ToggleEffect(FireworkEffect.Charcoal); }
 
+    // switches all effects off (called by RocketAssembly when a rocket is rolled)
+    public void ClearEffects()
+    {
+        charcoalEffect = false; strobeEffect = false; sparksEffect = false;
+        RefreshIndicators();
+    }
+
     void RefreshIndicators()
     {
         if (charcoalIndicator != null) charcoalIndicator.SetActive(charcoalEffect);
@@ -179,18 +186,6 @@ public class FireworkController : MonoBehaviour
         rocket.isLauncher = false;
         rocket.charcoalEffect = withCharcoal; rocket.strobeEffect = withStrobe; rocket.sparksEffect = withSparks;
         rocket.Fire(color);
-    }
-
-    static Color ColorFromName(string name)
-    {
-        switch (name)
-        {
-            case "red":    return new Color(1f, 0.15f, 0.1f);
-            case "orange": return new Color(1f, 0.5f, 0.1f);
-            case "green":  return new Color(0.2f, 1f, 0.3f);
-            case "blue":   return new Color(0.25f, 0.5f, 1f);
-            default:       return Color.white;
-        }
     }
 
     void SetStarColor(ParticleSystem ps, Color c)
@@ -218,7 +213,7 @@ public class FireworkController : MonoBehaviour
     public void Fire(string color)
     {
         trailPS.gameObject.SetActive(true);
-        Color c = ColorFromName(color);
+        Color c = ElementColors.FromName(color);
         var trailMain = trailPS.main; trailMain.startColor = new Color(1f, 0.7f, 0.3f); // golden tail
         SetStarColor(explosionPS, c);
         if (skyGlowPS != null) { var glowMain = skyGlowPS.main; glowMain.startColor = new Color(c.r, c.g, c.b, 0.005f); }
