@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
@@ -30,11 +31,17 @@ public class QuizManager : MonoBehaviour
     public TMP_Text optionCText;
     public TMP_Text resultText;
 
+    [Header("3D Button Visuals")]
+    public QuizButtonVisuals buttonA_Visuals;
+    public QuizButtonVisuals buttonB_Visuals;
+    public QuizButtonVisuals buttonC_Visuals;
+
     [Header("Settings")]
-    public string mainSceneName = "Fireworks"; // Make sure this matches your actual main scene name exactly
+    public string mainSceneName = "Fireworks";
 
     private int _currentIndex = 0;
     private int _score = 0;
+    private bool _isAnswering = false;
 
     void Start()
     {
@@ -51,6 +58,13 @@ public class QuizManager : MonoBehaviour
             return;
         }
 
+        _isAnswering = false;
+        
+        // Reset button colors
+        if (buttonA_Visuals != null) buttonA_Visuals.ResetColor();
+        if (buttonB_Visuals != null) buttonB_Visuals.ResetColor();
+        if (buttonC_Visuals != null) buttonC_Visuals.ResetColor();
+
         Question q = questions[index];
         questionTextUI.text = q.questionText;
         optionAText.text = "A: " + q.optionA;
@@ -58,14 +72,33 @@ public class QuizManager : MonoBehaviour
         optionCText.text = "C: " + q.optionC;
     }
 
-    // This is called by the buttons
     public void SubmitAnswer(int selectedIndex)
     {
-        if (selectedIndex == questions[_currentIndex].correctAnswerIndex)
-        {
-            _score++;
-        }
+        if (_isAnswering) return;
+        _isAnswering = true;
+
+        bool isCorrect = (selectedIndex == questions[_currentIndex].correctAnswerIndex);
+        if (isCorrect) _score++;
+
+        // Change Colors (Green for correct, Red for wrong)
+        // We figure out which one is correct to show the green one
+        int correctIdx = questions[_currentIndex].correctAnswerIndex;
+
+        if (buttonA_Visuals != null) 
+            buttonA_Visuals.SetColor(selectedIndex == 0 && isCorrect ? Color.green : (correctIdx == 0 ? Color.green : Color.red));
         
+        if (buttonB_Visuals != null) 
+            buttonB_Visuals.SetColor(selectedIndex == 1 && isCorrect ? Color.green : (correctIdx == 1 ? Color.green : Color.red));
+        
+        if (buttonC_Visuals != null) 
+            buttonC_Visuals.SetColor(selectedIndex == 2 && isCorrect ? Color.green : (correctIdx == 2 ? Color.green : Color.red));
+
+        StartCoroutine(NextQuestionDelay());
+    }
+
+    IEnumerator NextQuestionDelay()
+    {
+        yield return new WaitForSeconds(2.0f);
         _currentIndex++;
         LoadQuestion(_currentIndex);
     }
