@@ -1,0 +1,295 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+// In-game hints without a HUD: two wooden boards (workshop + launch site) whose text follows
+// the current step, and one soft light that moves to the object to use next.
+public class HintManager : MonoBehaviour
+{
+    [System.Serializable]
+    public class Board
+    {
+        public GameObject root;     // the whole board (hidden when it has nothing to say)
+        public TMP_Text text;       // world-space TextMeshPro on the board
+        [HideInInspector] public string shown;
+        [HideInInspector] public Coroutine running;
+    }
+
+    public RocketAssembly assembly;
+
+    [Header("Boards")]
+    public Board workshopBoard;     // near the table: choose, roll, transport
+    public Board launchBoard;       // at the launch site / pads: teleport, launch
+
+    [Header("Objects the guide light points to (all optional)")]
+    public Transform paperTarget;       // the paper (roll)
+    public Transform transportTarget;   // TRANSPORT button
+    public Transform padTarget;         // the pad to teleport to
+    public Transform launchTarget;      // LAUNCH button
+
+    [Header("Guide light")]
+    public bool useGuideLight = true;
+    public Color lightColor = new Color(1f, 0.78f, 0.45f);
+    public float lightRange = 3f;
+    public float lightIntensity = 2.5f;
+    public float lightHeight = 0.25f;     // above the top of the target object
+    public float pulseSpeed = 2.2f;
+    public float orbSize = 0.12f;         // visible glowing ember (metres)
+
+    [Header("Texts (edit here, or set them from the language toggle)")]
+    [TextArea(1, 3)] public string pickText = "Choose up to 3 salts\n(you can add an effect too)";
+    [TextArea(1, 3)] public string rollText = "Click the paper to roll the rocket";
+    [TextArea(1, 3)] public string transportText = "Press TRANSPORT to carry\nthe rockets to the launch site";
+    [TextArea(1, 3)] public string carryingText = "Carrying the rockets...";
+    [TextArea(1, 3)] public string goToPadText = "Move at least 10 m away\nfrom the launch site";
+    [TextArea(1, 3)] public string pressLaunchText = "Press LAUNCH";
+    [TextArea(1, 3)] public string launchingText = "Enjoy the show!";
+    [TextArea(1, 3)] public string padTipText = "Look down and step on a pad\nto watch from another place";
+    public float padTipSeconds = 12f;   // shown once, after the first launch
+
+    enum Stage { Pick, Roll, Transport, Carrying, GoToPad, PressLaunch, Launching, PadTip }
+
+    Stage stage;
+    Light guide;
+    Transform orb;
+    Material orbMaterial;
+    Transform guideTarget;
+    float checkTimer;
+    float vis;            // 0..1 fade of the guide
+    bool placed;
+    bool launchedOnce, padTipDone;
+    float padTipUntil;
+
+    void Awake()
+    {
+        if (assembly == null) assembly = FindFirstObjectByType<RocketAssembly>();
+
+        if (useGuideLight)
+        {
+            var go = new GameObject("HintGuideLight");
+            go.transform.SetParent(transform, false);
+            guide = go.AddComponent<Light>();
+            guide.type = LightType.Point;
+            guide.color = lightColor;
+            guide.range = lightRange;
+            guide.intensity = 0f;
+            guide.shadows = LightShadows.None;
+
+            // a small glowing crystal that spins above the next object to use
+            var o = new GameObject("HintCrystal");
+            o.transform.SetParent(guide.transform, false);
+            o.transform.localScale = Vector3.zero;
+            o.AddComponent<MeshFilter>().sharedMesh = BuildCrystalMesh();
+            var rend = o.AddComponent<MeshRenderer>();
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rend.receiveShadows = false;
+            orbMaterial = new Material(Shader.Find("Standard"));
+            orbMaterial.color = lightColor * 0.5f;
+            orbMaterial.SetFloat("_Glossiness", 0.2f);
+            orbMaterial.EnableKeyword("_EMISSION");
+            orbMaterial.SetColor("_EmissionColor", Color.black);
+            rend.sharedMaterial = orbMaterial;
+            orb = o.transform;
+        }
+    }
+
+    // flat-shaded double pyramid (gem) of height 2 and width 1.2
+    static Mesh BuildCrystalMesh()
+    {
+        Vector3 top = new Vector3(0f, 1f, 0f), bottom = new Vector3(0f, -1f, 0f);
+        Vector3[] ring =
+        {
+            new Vector3(0.6f, 0f, 0f), new Vector3(0f, 0f, 0.6f),
+            new Vector3(-0.6f, 0f, 0f), new Vector3(0f, 0f, -0.6f)
+        };
+        var verts = new System.Collections.Generic.List<Vector3>();
+        var tris = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < 4; i++)
+        {
+            Vector3 p = ring[i], q = ring[(i + 1) % 4];
+            AddTri(verts, tris, top, p, q);
+            AddTri(verts, tris, bottom, p, q);
+        }
+        var mesh = new Mesh { name = "HintCrystal" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    // adds a triangle whose front side faces away from the origin
+    static void AddTri(System.Collections.Generic.List<Vector3> verts, System.Collections.Generic.List<int> tris, Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 n = Vector3.Cross(b - a, c - a);
+        Vector3 centre = (a + b + c) / 3f;
+        if (Vector3.Dot(n, centre) < 0f) { Vector3 t = b; b = c; c = t; }
+        int i = verts.Count;
+        verts.Add(a); verts.Add(b); verts.Add(c);
+        tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+    }
+
+    void Start()
+    {
+        stage = Compute();
+        ApplyStage(true);
+    }
+
+    void Update()
+    {
+        if (assembly == null) return;
+
+        checkTimer -= Time.deltaTime;
+        if (checkTimer <= 0f)
+        {
+            checkTimer = 0.2f;
+            Stage s = Compute();
+            if (s != stage)
+            {
+                stage = s;
+                ApplyStage(false);
+            }
+        }
+        UpdateGuideLight();
+    }
+
+    Stage Compute()
+    {
+        if (assembly == null) return Stage.Pick;
+        if (assembly.IsLaunching) { launchedOnce = true; return Stage.Launching; }
+        if (assembly.IsCarrying) return Stage.Carrying;
+        if (assembly.SelectedCount > 0) return Stage.Roll;
+        if (assembly.RackCount > 0)
+        {
+            if (assembly.launchSite != null) return Stage.Transport;
+            return assembly.PlayerIsSafe ? Stage.PressLaunch : Stage.GoToPad;
+        }
+        if (assembly.SiteCount > 0)
+            return assembly.PlayerIsSafe ? Stage.PressLaunch : Stage.GoToPad;
+
+        if (launchedOnce && !padTipDone)
+        {
+            if (padTipUntil <= 0f) padTipUntil = Time.time + padTipSeconds;
+            if (Time.time < padTipUntil) return Stage.PadTip;
+            padTipDone = true;
+        }
+        return Stage.Pick;
+    }
+
+    static bool HasBoard(Board b) { return b != null && b.root != null && b.text != null; }
+
+    void ApplyStage(bool instant)
+    {
+        // the launch stages use the launch board; without one they use the workshop board
+        Board launchOrWorkshop = HasBoard(launchBoard) ? launchBoard : workshopBoard;
+        Board other = launchOrWorkshop == workshopBoard ? launchBoard : workshopBoard;
+
+        switch (stage)
+        {
+            case Stage.Pick:        Show(workshopBoard, pickText, instant);      Show(launchBoard, null, instant); guideTarget = null; break;
+            case Stage.Roll:        Show(workshopBoard, rollText, instant);      Show(launchBoard, null, instant); guideTarget = paperTarget; break;
+            case Stage.Transport:   Show(workshopBoard, transportText, instant); Show(launchBoard, null, instant); guideTarget = transportTarget; break;
+            case Stage.Carrying:    Show(workshopBoard, carryingText, instant);  Show(launchBoard, null, instant); guideTarget = null; break;
+            case Stage.GoToPad:     Show(launchOrWorkshop, goToPadText, instant);     Show(other, null, instant); guideTarget = padTarget; break;
+            case Stage.PressLaunch: Show(launchOrWorkshop, pressLaunchText, instant); Show(other, null, instant); guideTarget = launchTarget; break;
+            case Stage.PadTip:      Show(workshopBoard, padTipText, instant);    Show(launchBoard, null, instant); guideTarget = padTarget; break;
+            case Stage.Launching:   Show(launchOrWorkshop, launchingText, instant);   Show(other, null, instant); guideTarget = null; break;
+        }
+    }
+
+    // text == null hides the board
+    void Show(Board b, string text, bool instant)
+    {
+        if (b == null || b.root == null || b.text == null) return;
+
+        if (text == null)
+        {
+            if (b.running != null) StopCoroutine(b.running);
+            b.running = null;
+            b.root.SetActive(false);
+            b.shown = null;
+            return;
+        }
+
+        if (instant || !b.root.activeSelf || b.shown == null)
+        {
+            if (b.running != null) StopCoroutine(b.running);
+            b.running = null;
+            b.root.SetActive(true);
+            b.text.text = text;
+            b.text.alpha = 1f;
+            b.shown = text;
+            return;
+        }
+
+        if (b.shown != text)
+        {
+            if (b.running != null) StopCoroutine(b.running);
+            b.shown = text;
+            b.running = StartCoroutine(Swap(b, text));
+        }
+    }
+
+    IEnumerator Swap(Board b, string newText)
+    {
+        float t = 0f;
+        float startAlpha = b.text.alpha;
+        while (t < 0.2f)
+        {
+            t += Time.deltaTime;
+            b.text.alpha = Mathf.Lerp(startAlpha, 0f, t / 0.2f);
+            yield return null;
+        }
+        b.text.text = newText;
+        t = 0f;
+        while (t < 0.4f)
+        {
+            t += Time.deltaTime;
+            b.text.alpha = Mathf.Lerp(0f, 1f, t / 0.4f);
+            yield return null;
+        }
+        b.text.alpha = 1f;
+        b.running = null;
+    }
+
+    // top of the target object (its renderers), so the ember is never hidden inside it
+    Vector3 TargetTop(Transform t)
+    {
+        var rs = t.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return t.position + Vector3.up * lightHeight;
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        return new Vector3(b.center.x, b.max.y + lightHeight, b.center.z);
+    }
+
+    void UpdateGuideLight()
+    {
+        if (guide == null) return;
+
+        bool on = guideTarget != null;
+        vis = Mathf.MoveTowards(vis, on ? 1f : 0f, Time.deltaTime * 3f);
+
+        if (on)
+        {
+            Vector3 pos = TargetTop(guideTarget);
+            pos.y += Mathf.Sin(Time.time * pulseSpeed * 0.7f) * 0.04f;
+            if (!placed) { guide.transform.position = pos; placed = true; }
+            else guide.transform.position = Vector3.Lerp(guide.transform.position, pos, Time.deltaTime * 6f);
+        }
+        else if (vis <= 0f) placed = false;
+
+        float pulse = 0.55f + 0.45f * Mathf.Sin(Time.time * pulseSpeed);
+        guide.range = lightRange;
+        guide.color = lightColor;
+        guide.intensity = lightIntensity * pulse * vis;
+
+        if (orb != null)
+        {
+            bool visible = vis > 0.01f;
+            if (orb.gameObject.activeSelf != visible) orb.gameObject.SetActive(visible);
+            orb.localScale = Vector3.one * orbSize * vis * (0.85f + 0.15f * pulse);
+            orb.localRotation = Quaternion.Euler(0f, Time.time * 70f, 0f);
+            orbMaterial.SetColor("_EmissionColor", lightColor * (0.7f + 0.6f * pulse) * vis);
+        }
+    }
+}

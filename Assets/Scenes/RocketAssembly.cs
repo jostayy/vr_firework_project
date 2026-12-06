@@ -67,6 +67,24 @@ public class RocketAssembly : MonoBehaviour
     float layerLength = 1f;
 
     public bool IsRolling => rollingNow;
+
+    // read-only state, used by HintManager
+    public int SelectedCount => selectedColors.Count;
+    public int RackCount => queue.Count;
+    public int SiteCount => siteQueue.Count;
+    public bool IsLaunching => launching;
+    public bool IsCarrying => carrying;
+    public bool PlayerIsSafe
+    {
+        get
+        {
+            Transform site = launchSite != null ? launchSite : (launcher != null ? launcher.transform : null);
+            if (player == null || site == null) return true;
+            Vector3 d = player.position - site.position;
+            d.y = 0;
+            return d.magnitude >= minDistance;
+        }
+    }
     [HideInInspector] public bool rollingBlocked;
 
     void Awake()
