@@ -20,6 +20,9 @@ public class HintManager : MonoBehaviour
     [Header("Boards")]
     public Board workshopBoard;     // near the table: choose, roll, transport
     public Board launchBoard;       // at the launch site / pads: teleport, launch
+    public Board welcomeBoard;      // optional: a separate welcome board that fades away after the intro
+    public Board infoBoard;         // optional: permanent "how to control" board, appears when the welcome ends
+    [TextArea(1, 3)] public string infoText = "";   // leave empty to keep the text typed on the board itself
 
     [Header("Objects the guide light points to (all optional)")]
     public Transform paperTarget;       // the paper (roll)
@@ -43,6 +46,9 @@ public class HintManager : MonoBehaviour
     public float orbSize = 0.12f;         // visible glowing ember (metres)
 
     [Header("Texts (edit here, or set them from the language toggle)")]
+    [TextArea(1, 3)] public string welcomeText = "Welcome to the Fireworks Workshop!\nIn real life this is dangerous.\nHere you can try it safely.";
+    [TextArea(1, 3)] public string controlsText = "Look at an object and press the button\nto use it";
+    public float welcomeSeconds = 7f;   // how long each welcome page is shown (skipped as soon as you start)
     [TextArea(1, 3)] public string pickText = "Choose up to 3 salts\n(you can add an effect too)";
     [TextArea(1, 3)] public string rollText = "Click the paper to roll the rocket";
     [TextArea(1, 3)] public string transportText = "Press TRANSPORT to carry\nthe rockets to the launch site";
@@ -53,7 +59,7 @@ public class HintManager : MonoBehaviour
     [TextArea(1, 3)] public string padTipText = "Look down and step on a pad\nto watch from another place";
     public float padTipSeconds = 12f;   // shown once, after the first launch
 
-    enum Stage { Pick, Roll, Transport, Carrying, GoToPad, PressLaunch, Launching, PadTip }
+    enum Stage { Welcome, Controls, Pick, Roll, Transport, Carrying, GoToPad, PressLaunch, Launching, PadTip }
 
     Stage stage;
     Light guide;
@@ -63,7 +69,8 @@ public class HintManager : MonoBehaviour
     float checkTimer;
     float vis;            // 0..1 fade of the guide
     bool placed;
-    bool launchedOnce, padTipDone;
+    bool launchedOnce, padTipDone, welcomeDone;
+    float startTime;
     float padTipUntil;
 
     void Awake()
@@ -72,6 +79,9 @@ public class HintManager : MonoBehaviour
 
         StyleBoard(workshopBoard);
         StyleBoard(launchBoard);
+        StyleBoard(welcomeBoard);
+        StyleBoard(infoBoard);
+        if (string.IsNullOrEmpty(infoText) && HasBoard(infoBoard)) infoText = infoBoard.text.text;
 
         if (useGuideLight)
         {
@@ -140,6 +150,7 @@ public class HintManager : MonoBehaviour
 
     void Start()
     {
+        startTime = Time.time;
         stage = Compute();
         ApplyStage(true);
     }
@@ -165,6 +176,11 @@ public class HintManager : MonoBehaviour
     Stage Compute()
     {
         if (assembly == null) return Stage.Pick;
+
+        // the welcome pages end as soon as the player starts doing something
+        if (assembly.SelectedCount > 0 || assembly.RackCount > 0 || assembly.SiteCount > 0 || assembly.IsLaunching)
+            welcomeDone = true;
+
         if (assembly.IsLaunching) { launchedOnce = true; return Stage.Launching; }
         if (assembly.IsCarrying) return Stage.Carrying;
         if (assembly.SelectedCount > 0) return Stage.Roll;
@@ -175,6 +191,14 @@ public class HintManager : MonoBehaviour
         }
         if (assembly.SiteCount > 0)
             return assembly.PlayerIsSafe ? Stage.PressLaunch : Stage.GoToPad;
+
+        if (!welcomeDone)
+        {
+            float elapsed = Time.time - startTime;
+            if (elapsed < welcomeSeconds) return Stage.Welcome;
+            if (elapsed < welcomeSeconds * 2f) return Stage.Controls;
+            welcomeDone = true;
+        }
 
         if (launchedOnce && !padTipDone)
         {
@@ -203,8 +227,22 @@ public class HintManager : MonoBehaviour
         Board launchOrWorkshop = HasBoard(launchBoard) ? launchBoard : workshopBoard;
         Board other = launchOrWorkshop == workshopBoard ? launchBoard : workshopBoard;
 
+        // the welcome board only stays during the welcome pages
+        bool welcomeStage = stage == Stage.Welcome || stage == Stage.Controls;
+        if (!welcomeStage) Show(welcomeBoard, null, instant);
+        Show(infoBoard, welcomeStage ? null : infoText, instant);   // the info board appears when the welcome is over
+        Board intro = HasBoard(welcomeBoard) ? welcomeBoard : workshopBoard;
+
         switch (stage)
         {
+            case Stage.Welcome:
+                Show(intro, welcomeText, instant);
+                if (intro != workshopBoard) Show(workshopBoard, null, instant);
+                Show(launchBoard, null, instant); guideTarget = null; break;
+            case Stage.Controls:
+                Show(intro, controlsText, instant);
+                if (intro != workshopBoard) Show(workshopBoard, null, instant);
+                Show(launchBoard, null, instant); guideTarget = null; break;
             case Stage.Pick:        Show(workshopBoard, pickText, instant);      Show(launchBoard, null, instant); guideTarget = null; break;
             case Stage.Roll:        Show(workshopBoard, rollText, instant);      Show(launchBoard, null, instant); guideTarget = paperTarget; break;
             case Stage.Transport:   Show(workshopBoard, transportText, instant); Show(launchBoard, null, instant); guideTarget = transportTarget; break;
@@ -225,8 +263,16 @@ public class HintManager : MonoBehaviour
         {
             if (b.running != null) StopCoroutine(b.running);
             b.running = null;
-            b.root.SetActive(false);
-            b.shown = null;
+            if (!instant && b.root.activeSelf && b.shown != null)
+            {
+                b.shown = null;                       // fade the text out, then switch the board off
+                b.running = StartCoroutine(FadeOut(b));
+            }
+            else
+            {
+                b.root.SetActive(false);
+                b.shown = null;
+            }
             return;
         }
 
@@ -234,10 +280,16 @@ public class HintManager : MonoBehaviour
         {
             if (b.running != null) StopCoroutine(b.running);
             b.running = null;
+            bool fadeIn = !instant && !b.root.activeSelf;
             b.root.SetActive(true);
             b.text.text = text;
-            b.text.alpha = 1f;
             b.shown = text;
+            if (fadeIn)
+            {
+                b.text.alpha = 0f;
+                b.running = StartCoroutine(FadeIn(b));
+            }
+            else b.text.alpha = 1f;
             return;
         }
 
@@ -247,6 +299,33 @@ public class HintManager : MonoBehaviour
             b.shown = text;
             b.running = StartCoroutine(Swap(b, text));
         }
+    }
+
+    IEnumerator FadeIn(Board b)
+    {
+        float t = 0f;
+        while (t < 0.5f)
+        {
+            t += Time.deltaTime;
+            b.text.alpha = Mathf.Lerp(0f, 1f, t / 0.5f);
+            yield return null;
+        }
+        b.text.alpha = 1f;
+        b.running = null;
+    }
+
+    IEnumerator FadeOut(Board b)
+    {
+        float t = 0f;
+        float startAlpha = b.text.alpha;
+        while (t < 0.35f)
+        {
+            t += Time.deltaTime;
+            b.text.alpha = Mathf.Lerp(startAlpha, 0f, t / 0.35f);
+            yield return null;
+        }
+        b.root.SetActive(false);
+        b.running = null;
     }
 
     IEnumerator Swap(Board b, string newText)
