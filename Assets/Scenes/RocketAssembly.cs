@@ -47,7 +47,10 @@ public class RocketAssembly : MonoBehaviour
     public AudioClip tickSound;        // every second of the countdown
     [Range(0f, 1f)] public float soundVolume = 1f;
 
-    struct LoadedRocket { public string[] colors; public bool charcoal, strobe, sparks; }
+    public struct LoadedRocket { public string[] colors; public bool charcoal, strobe, sparks; }
+
+    // Raised when the countdown ends and the rockets take off. ChallengeManager listens to it.
+    public event System.Action<List<LoadedRocket>> RocketsLaunched;
 
     readonly List<LoadedRocket> queue = new List<LoadedRocket>();       // rockets on the rack at the workshop
     readonly List<LoadedRocket> siteQueue = new List<LoadedRocket>();   // rockets already carried to the launch site
@@ -307,6 +310,8 @@ public class RocketAssembly : MonoBehaviour
                 models.Add(readyRockets != null && i < readyRockets.Length ? readyRockets[i] : null);
             queue.Clear();
         }
+
+        RocketsLaunched?.Invoke(new List<LoadedRocket>(fire));
 
         for (int i = 0; i < fire.Count; i++)
         {

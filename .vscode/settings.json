@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "vr_firework_project.slnx",
+    "dotnet.defaultSolution": "vr.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }

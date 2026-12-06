@@ -7,6 +7,8 @@ public class PadLabel : MonoBehaviour
 {
     [Header("Text")]
     public string text = "Launch site";
+    [Tooltip("Shown instead of the text when the language is Finnish. Leave empty to keep the English text.")]
+    public string finnishText = "";
     public Color color = new Color(1f, 0.92f, 0.75f, 1f);
     public int fontSize = 64;
     public float characterSize = 0.02f;   // makes the letters bigger or smaller
@@ -24,6 +26,7 @@ public class PadLabel : MonoBehaviour
     TextMesh mesh;
     MeshRenderer meshRenderer;
     Camera cam;
+    bool lastFinnish;
 
     void Awake()
     {
@@ -60,6 +63,13 @@ public class PadLabel : MonoBehaviour
     {
         if (cam == null) cam = Camera.main;
         if (cam == null || label == null) return;
+
+        bool finnish = Loc.IsFinnish;
+        if (finnish != lastFinnish)
+        {
+            lastFinnish = finnish;
+            mesh.text = finnish && !string.IsNullOrEmpty(finnishText) ? finnishText : text;
+        }
 
         float bob = Mathf.Sin(Time.time * bobSpeed) * bobAmount;
         label.position = transform.position + Vector3.up * (height + bob);

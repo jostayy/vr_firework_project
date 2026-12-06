@@ -70,6 +70,7 @@ public class HintManager : MonoBehaviour
     float vis;            // 0..1 fade of the guide
     bool placed;
     bool launchedOnce, padTipDone, welcomeDone;
+    bool lastFinnish;
     float startTime;
     float padTipUntil;
 
@@ -110,6 +111,12 @@ public class HintManager : MonoBehaviour
             rend.sharedMaterial = orbMaterial;
             orb = o.transform;
         }
+    }
+
+    [ContextMenu("Add texts to LocalizationManager")]
+    void FillTranslations()
+    {
+        Loc.FillInScene();
     }
 
     // flat-shaded double pyramid (gem) of height 2 and width 1.2
@@ -164,9 +171,16 @@ public class HintManager : MonoBehaviour
         {
             checkTimer = 0.2f;
             Stage s = Compute();
+            bool finnish = Loc.IsFinnish;
             if (s != stage)
             {
                 stage = s;
+                lastFinnish = finnish;
+                ApplyStage(false);
+            }
+            else if (finnish != lastFinnish)
+            {
+                lastFinnish = finnish;   // the language was switched: show the same stage in the other language
                 ApplyStage(false);
             }
         }
@@ -230,27 +244,27 @@ public class HintManager : MonoBehaviour
         // the welcome board only stays during the welcome pages
         bool welcomeStage = stage == Stage.Welcome || stage == Stage.Controls;
         if (!welcomeStage) Show(welcomeBoard, null, instant);
-        Show(infoBoard, welcomeStage ? null : infoText, instant);   // the info board appears when the welcome is over
+        Show(infoBoard, welcomeStage ? null : Loc.Tr("Hint_Info", infoText), instant);   // the info board appears when the welcome is over
         Board intro = HasBoard(welcomeBoard) ? welcomeBoard : workshopBoard;
 
         switch (stage)
         {
             case Stage.Welcome:
-                Show(intro, welcomeText, instant);
+                Show(intro, Loc.Tr("Hint_Welcome", welcomeText), instant);
                 if (intro != workshopBoard) Show(workshopBoard, null, instant);
                 Show(launchBoard, null, instant); guideTarget = null; break;
             case Stage.Controls:
-                Show(intro, controlsText, instant);
+                Show(intro, Loc.Tr("Hint_Controls", controlsText), instant);
                 if (intro != workshopBoard) Show(workshopBoard, null, instant);
                 Show(launchBoard, null, instant); guideTarget = null; break;
-            case Stage.Pick:        Show(workshopBoard, pickText, instant);      Show(launchBoard, null, instant); guideTarget = null; break;
-            case Stage.Roll:        Show(workshopBoard, rollText, instant);      Show(launchBoard, null, instant); guideTarget = paperTarget; break;
-            case Stage.Transport:   Show(workshopBoard, transportText, instant); Show(launchBoard, null, instant); guideTarget = transportTarget; break;
-            case Stage.Carrying:    Show(workshopBoard, carryingText, instant);  Show(launchBoard, null, instant); guideTarget = null; break;
-            case Stage.GoToPad:     Show(launchOrWorkshop, goToPadText, instant);     Show(other, null, instant); guideTarget = padTarget; break;
-            case Stage.PressLaunch: Show(launchOrWorkshop, pressLaunchText, instant); Show(other, null, instant); guideTarget = launchTarget; break;
-            case Stage.PadTip:      Show(workshopBoard, padTipText, instant);    Show(launchBoard, null, instant); guideTarget = padTarget; break;
-            case Stage.Launching:   Show(launchOrWorkshop, launchingText, instant);   Show(other, null, instant); guideTarget = padTarget; break;
+            case Stage.Pick:        Show(workshopBoard, Loc.Tr("Hint_Pick", pickText), instant);      Show(launchBoard, null, instant); guideTarget = null; break;
+            case Stage.Roll:        Show(workshopBoard, Loc.Tr("Hint_Roll", rollText), instant);      Show(launchBoard, null, instant); guideTarget = paperTarget; break;
+            case Stage.Transport:   Show(workshopBoard, Loc.Tr("Hint_Transport", transportText), instant); Show(launchBoard, null, instant); guideTarget = transportTarget; break;
+            case Stage.Carrying:    Show(workshopBoard, Loc.Tr("Hint_Carrying", carryingText), instant);  Show(launchBoard, null, instant); guideTarget = null; break;
+            case Stage.GoToPad:     Show(launchOrWorkshop, Loc.Tr("Hint_GoToPad", goToPadText), instant);     Show(other, null, instant); guideTarget = padTarget; break;
+            case Stage.PressLaunch: Show(launchOrWorkshop, Loc.Tr("Hint_PressLaunch", pressLaunchText), instant); Show(other, null, instant); guideTarget = launchTarget; break;
+            case Stage.PadTip:      Show(workshopBoard, Loc.Tr("Hint_PadTip", padTipText), instant);    Show(launchBoard, null, instant); guideTarget = padTarget; break;
+            case Stage.Launching:   Show(launchOrWorkshop, Loc.Tr("Hint_Launching", launchingText), instant);   Show(other, null, instant); guideTarget = padTarget; break;
         }
     }
 
