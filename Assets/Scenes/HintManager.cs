@@ -27,6 +27,12 @@ public class HintManager : MonoBehaviour
     public Transform padTarget;         // the pad to teleport to
     public Transform launchTarget;      // LAUNCH button
 
+    [Header("Text look (applied to both boards)")]
+    public Color textColor = new Color(1f, 0.95f, 0.8f);
+    public bool boldText = true;
+    [Range(0f, 1f)] public float outlineWidth = 0.2f;
+    public Color outlineColor = new Color(0.05f, 0.03f, 0.02f);
+
     [Header("Guide light")]
     public bool useGuideLight = true;
     public Color lightColor = new Color(1f, 0.78f, 0.45f);
@@ -63,6 +69,9 @@ public class HintManager : MonoBehaviour
     void Awake()
     {
         if (assembly == null) assembly = FindFirstObjectByType<RocketAssembly>();
+
+        StyleBoard(workshopBoard);
+        StyleBoard(launchBoard);
 
         if (useGuideLight)
         {
@@ -176,6 +185,16 @@ public class HintManager : MonoBehaviour
         return Stage.Pick;
     }
 
+    void StyleBoard(Board b)
+    {
+        if (!HasBoard(b)) return;
+        TMP_Text t = b.text;
+        t.color = textColor;
+        if (boldText) t.fontStyle |= FontStyles.Bold;
+        t.outlineWidth = outlineWidth;
+        t.outlineColor = (Color32)outlineColor;
+    }
+
     static bool HasBoard(Board b) { return b != null && b.root != null && b.text != null; }
 
     void ApplyStage(bool instant)
@@ -193,7 +212,7 @@ public class HintManager : MonoBehaviour
             case Stage.GoToPad:     Show(launchOrWorkshop, goToPadText, instant);     Show(other, null, instant); guideTarget = padTarget; break;
             case Stage.PressLaunch: Show(launchOrWorkshop, pressLaunchText, instant); Show(other, null, instant); guideTarget = launchTarget; break;
             case Stage.PadTip:      Show(workshopBoard, padTipText, instant);    Show(launchBoard, null, instant); guideTarget = padTarget; break;
-            case Stage.Launching:   Show(launchOrWorkshop, launchingText, instant);   Show(other, null, instant); guideTarget = null; break;
+            case Stage.Launching:   Show(launchOrWorkshop, launchingText, instant);   Show(other, null, instant); guideTarget = padTarget; break;
         }
     }
 

@@ -416,17 +416,29 @@ public class RocketAssembly : MonoBehaviour
         if (growTime > 0f && n > 0) StartCoroutine(GrowSegment(segments[n - 1], growTime));
     }
 
+    // the powder settles: it grows with an ease-out, swells slightly and darkens from a lighter, "falling" tint
     IEnumerator GrowSegment(GameObject segment, float time)
     {
         if (segment == null) yield break;
         Vector3 full = segment.transform.localScale;
+        var rend = segment.GetComponent<Renderer>();
+        Color finalColor = rend != null ? rend.material.color : Color.white;
+        Color freshColor = Color.Lerp(finalColor, Color.white, 0.45f);
         float t = 0f;
         while (t < time && segment != null)
         {
             t += Time.deltaTime;
-            segment.transform.localScale = Vector3.Lerp(full * 0.2f, full, t / time);
+            float k = Mathf.Clamp01(t / time);
+            float ease = 1f - Mathf.Pow(1f - k, 3f);
+            float swell = 1f + 0.06f * Mathf.Sin(k * Mathf.PI);
+            segment.transform.localScale = full * (Mathf.Lerp(0.15f, 1f, ease) * swell);
+            if (rend != null) rend.material.color = Color.Lerp(freshColor, finalColor, ease);
             yield return null;
         }
-        if (segment != null) segment.transform.localScale = full;
+        if (segment != null)
+        {
+            segment.transform.localScale = full;
+            if (rend != null) rend.material.color = finalColor;
+        }
     }
 }

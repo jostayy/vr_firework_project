@@ -13,15 +13,22 @@ public class ElementContainer : Interactive
     [FormerlySerializedAs("punktSypania")] public Transform pourPoint;       // point above the paper where the ball pours
     [FormerlySerializedAs("czasLotu")] public float flightTime = 0.6f;
     [FormerlySerializedAs("czasSypania")] public float pourTime = 1.5f;
+    public float arcHeight = 0.25f;      // the ball flies in a small arc
+    [Range(0.2f, 1f)] public float emptyScale = 0.5f;   // the ball shrinks to this size while it pours
 
     [Header("Sound (optional)")]
     public AudioClip pourSound;      // played when the powder starts to pour
 
     Vector3 homePosition;
+    Vector3 homeScale = Vector3.one;
 
     void Awake()
     {
-        if (ball != null) homePosition = ball.transform.position;
+        if (ball != null)
+        {
+            homePosition = ball.transform.position;
+            homeScale = ball.transform.localScale;
+        }
         Hide();
         if (powder != null) powder.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
@@ -61,6 +68,7 @@ public class ElementContainer : Interactive
         if (ballTransform != null)
         {
             ballTransform.position = homePosition;
+            ballTransform.localScale = homeScale;
             ball.SetActive(true);
             var r = ball.GetComponentInChildren<Renderer>();
             if (r != null) r.material.color = c;
@@ -69,7 +77,8 @@ public class ElementContainer : Interactive
             while (t < flightTime)
             {
                 t += Time.deltaTime;
-                ballTransform.position = Vector3.Lerp(homePosition, target, Mathf.SmoothStep(0f, 1f, t / flightTime));
+                float k = Mathf.SmoothStep(0f, 1f, t / flightTime);
+                ballTransform.position = Vector3.Lerp(homePosition, target, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * arcHeight);
                 yield return null;
             }
             ballTransform.position = target;
@@ -89,13 +98,26 @@ public class ElementContainer : Interactive
 
         // a segment in this colour grows on the paper
         assembly.PowderLanded(color, pourTime);
-        yield return new WaitForSeconds(pourTime);
+        float pourElapsed = 0f;
+        while (pourElapsed < pourTime)
+        {
+            pourElapsed += Time.deltaTime;
+            if (ballTransform != null)
+            {
+                // the ball empties: it shrinks and trembles a little
+                float k = Mathf.Clamp01(pourElapsed / pourTime);
+                ballTransform.localScale = Vector3.Lerp(homeScale, homeScale * emptyScale, k);
+                ballTransform.position = target + new Vector3(Mathf.Sin(Time.time * 45f), 0f, Mathf.Cos(Time.time * 38f)) * 0.01f;
+            }
+            yield return null;
+        }
 
         if (powder != null) powder.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         if (ballTransform != null)
         {
             ball.SetActive(false);
             ballTransform.position = homePosition;
+            ballTransform.localScale = homeScale;
         }
         assembly.rollingBlocked = false;
     }

@@ -21,11 +21,14 @@ public class EffectContainer : Interactive
     public GameObject indicator;               // optional glow or ring shown while the effect is on
     public float flightTime = 0.6f;
     public float pourTime = 1f;
+    public float arcHeight = 0.25f;                          // the ball flies in a small arc
+    [Range(0.2f, 1f)] public float emptyScale = 0.5f;        // the ball shrinks to this size while it pours
 
     [Header("Sound (optional)")]
     public AudioClip pourSound;                // played when the effect reaches the paper
 
     Vector3 homePosition;
+    Vector3 homeScale = Vector3.one;
     Vector3 layerScale = Vector3.one;
     Coroutine running;
     bool usedPowder;
@@ -37,6 +40,7 @@ public class EffectContainer : Interactive
         if (ball != null)
         {
             homePosition = ball.transform.position;
+            homeScale = ball.transform.localScale;
             ball.SetActive(false);   // like the salt balls: visible only while flying
         }
         if (effectLayer != null && effectLayer.transform.localScale.sqrMagnitude > 0f)
@@ -100,12 +104,14 @@ public class EffectContainer : Interactive
         if (ballTransform != null)
         {
             ballTransform.position = homePosition;
+            ballTransform.localScale = homeScale;
             ball.SetActive(true);
             float t = 0f;
             while (t < flightTime)
             {
                 t += Time.deltaTime;
-                ballTransform.position = Vector3.Lerp(homePosition, target, Mathf.SmoothStep(0f, 1f, t / flightTime));
+                float k = Mathf.SmoothStep(0f, 1f, t / flightTime);
+                ballTransform.position = Vector3.Lerp(homePosition, target, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * arcHeight);
                 yield return null;
             }
             ballTransform.position = target;
@@ -129,17 +135,35 @@ public class EffectContainer : Interactive
         if (effectLayer != null)
         {
             effectLayer.SetActive(true);
-            var layerRenderer = effectLayer.GetComponent<Renderer>();
-            if (layerRenderer != null) layerRenderer.material.color = effectColor;
         }
 
+        // the effect powder settles: ease-out growth, a slight swell and a lighter, "falling" tint that darkens
+        var layerRenderer = effectLayer != null ? effectLayer.GetComponent<Renderer>() : null;
+        Color freshColor = Color.Lerp(effectColor, Color.white, 0.45f);
         float s = 0f;
         while (s < pourTime)
         {
             s += Time.deltaTime;
+            float p = Mathf.Clamp01(s / pourTime);
+            float ease = 1f - Mathf.Pow(1f - p, 3f);
             if (effectLayer != null)
-                effectLayer.transform.localScale = Vector3.Lerp(layerScale * 0.2f, layerScale, s / pourTime);
+            {
+                float swell = 1f + 0.06f * Mathf.Sin(p * Mathf.PI);
+                effectLayer.transform.localScale = layerScale * (Mathf.Lerp(0.15f, 1f, ease) * swell);
+                if (layerRenderer != null) layerRenderer.material.color = Color.Lerp(freshColor, effectColor, ease);
+            }
+            if (ballTransform != null)
+            {
+                // the ball empties: it shrinks and trembles a little
+                ballTransform.localScale = Vector3.Lerp(homeScale, homeScale * emptyScale, p);
+                ballTransform.position = target + new Vector3(Mathf.Sin(Time.time * 45f), 0f, Mathf.Cos(Time.time * 38f)) * 0.01f;
+            }
             yield return null;
+        }
+        if (effectLayer != null)
+        {
+            effectLayer.transform.localScale = layerScale;
+            if (layerRenderer != null) layerRenderer.material.color = effectColor;
         }
 
         if (usedPowder) { powder.Stop(true, ParticleSystemStopBehavior.StopEmitting); usedPowder = false; }
@@ -147,6 +171,7 @@ public class EffectContainer : Interactive
         {
             ball.SetActive(false);
             ballTransform.position = homePosition;
+            ballTransform.localScale = homeScale;
         }
         running = null;
     }
