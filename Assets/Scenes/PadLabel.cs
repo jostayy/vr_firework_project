@@ -14,6 +14,10 @@ public class PadLabel : MonoBehaviour
     public float characterSize = 0.02f;   // makes the letters bigger or smaller
 
     [Header("Position")]
+    [Tooltip("Centre the label over the visible mesh of the pad (fixes models whose pivot is not in the middle).")]
+    public bool centerOnMesh = true;
+    [Tooltip("Extra shift in the pad's own axes (metres), if the label still sits a bit to the side.")]
+    public Vector3 manualOffset = Vector3.zero;
     public float height = 0.8f;           // metres above the pad
     public float bobAmount = 0.03f;
     public float bobSpeed = 1.5f;
@@ -27,9 +31,30 @@ public class PadLabel : MonoBehaviour
     MeshRenderer meshRenderer;
     Camera cam;
     bool lastFinnish;
+    Vector3 centerLocal;                  // centre of the pad (x, z) in the pad's local space
 
     void Awake()
     {
+        // find the middle of the pad's visible mesh BEFORE the label is created
+        centerLocal = Vector3.zero;
+        if (centerOnMesh)
+        {
+            var rends = GetComponentsInChildren<Renderer>();
+            bool any = false;
+            Bounds b = new Bounds(transform.position, Vector3.zero);
+            foreach (var r in rends)
+            {
+                if (r is ParticleSystemRenderer) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (any)
+            {
+                Vector3 local = transform.InverseTransformPoint(b.center);
+                centerLocal = new Vector3(local.x, 0f, local.z);
+            }
+        }
+        centerLocal += manualOffset;
+
         var go = new GameObject("Label_" + text);
         label = go.transform;
         label.SetParent(transform, false);
@@ -56,7 +81,21 @@ public class PadLabel : MonoBehaviour
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         meshRenderer.receiveShadows = false;
 
-        label.position = transform.position + Vector3.up * height;
+        label.position = BasePosition() + Vector3.up * height;
+    }
+
+    Vector3 BasePosition()
+    {
+        return transform.TransformPoint(centerLocal);
+    }
+
+    // English text, or the Finnish one when Finnish is on.
+    // Finnish: the "Finnish Text" field wins; if it is empty, the key "Pad_<text>" in LocalizationManager is used.
+    string CurrentText()
+    {
+        if (!Loc.IsFinnish) return text;
+        if (!string.IsNullOrEmpty(finnishText)) return finnishText;
+        return Loc.Tr("Pad_" + text, text);
     }
 
     void LateUpdate()
@@ -68,11 +107,11 @@ public class PadLabel : MonoBehaviour
         if (finnish != lastFinnish)
         {
             lastFinnish = finnish;
-            mesh.text = finnish && !string.IsNullOrEmpty(finnishText) ? finnishText : text;
+            mesh.text = CurrentText();
         }
 
         float bob = Mathf.Sin(Time.time * bobSpeed) * bobAmount;
-        label.position = transform.position + Vector3.up * (height + bob);
+        label.position = BasePosition() + Vector3.up * (height + bob);
 
         // TextMesh is readable from its back side, so look away from the camera
         Vector3 away = label.position - cam.transform.position;

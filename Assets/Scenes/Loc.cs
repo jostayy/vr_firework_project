@@ -90,6 +90,13 @@ public static class Loc
         new[] { "Challenge_Done",      "All tasks finished!",                          "Kaikki tehtävät tehty!" },
         new[] { "Challenge_Solved",    "Solved:",                                      "Ratkaistu:" },
 
+        // ---- pad labels (PadLabel): key = "Pad_" + the English text of the label ----
+        new[] { "Pad_Under",    "Under",    "Alla" },
+        new[] { "Pad_Close",    "Close",    "Lähellä" },
+        new[] { "Pad_Mid",      "Mid",      "Keskellä" },
+        new[] { "Pad_Far",      "Far",      "Kaukana" },
+        new[] { "Pad_Workshop", "Workshop", "Työpaja" },
+
         new[] { "Color_red",    "red",    "punainen" },
         new[] { "Color_orange", "orange", "oranssi" },
         new[] { "Color_yellow", "yellow", "keltainen" },
