@@ -45,6 +45,12 @@ public class HintManager : MonoBehaviour
     public float pulseSpeed = 2.2f;
     public float orbSize = 0.12f;         // visible glowing ember (metres)
 
+    [Header("Element cards (look at a container to see what it is)")]
+    [Tooltip("While the player looks at a salt or effect container, the workshop board shows a small card about the element.")]
+    public bool showElementCards = true;
+    public float cardLinger = 0.5f;       // seconds the card stays after the player looks away
+    public float cardMaxDistance = 30f;
+
     [Header("Texts (edit here, or set them from the language toggle)")]
     [TextArea(1, 3)] public string welcomeText = "Welcome to the Fireworks Workshop!\nIn real life this is dangerous.\nHere you can try it safely.";
     [TextArea(1, 3)] public string controlsText = "Look at an object and press the button\nto use it";
@@ -73,6 +79,9 @@ public class HintManager : MonoBehaviour
     bool lastFinnish;
     float startTime;
     float padTipUntil;
+    float cardCheck;
+    float cardUntil;
+    bool cardOn;
 
     void Awake()
     {
@@ -176,15 +185,100 @@ public class HintManager : MonoBehaviour
             {
                 stage = s;
                 lastFinnish = finnish;
-                ApplyStage(false);
+                if (!cardOn) ApplyStage(false);   // while a card is shown, the hint comes back when the card ends
             }
             else if (finnish != lastFinnish)
             {
                 lastFinnish = finnish;   // the language was switched: show the same stage in the other language
-                ApplyStage(false);
+                if (!cardOn) ApplyStage(false);
             }
         }
+        UpdateCard();
         UpdateGuideLight();
+    }
+
+    // ---- element cards: look at a container, the workshop board tells what it is ----
+    void UpdateCard()
+    {
+        if (!showElementCards || !HasBoard(workshopBoard)) return;
+        cardCheck -= Time.deltaTime;
+        if (cardCheck > 0f) return;
+        cardCheck = 0.1f;
+
+        string text = (stage == Stage.Pick || stage == Stage.Roll) ? LookedAtCard() : null;
+        if (text != null)
+        {
+            cardUntil = Time.time + cardLinger;
+            cardOn = true;
+            Show(workshopBoard, text, false);
+        }
+        else if (cardOn && Time.time > cardUntil)
+        {
+            cardOn = false;
+            ApplyStage(false);   // the normal hint of the current step is back
+        }
+    }
+
+    // The text of the card for the container in the middle of the view (null = not looking at a container).
+    string LookedAtCard()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return null;
+
+        Ray ray;
+#if UNITY_EDITOR
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse != null) ray = cam.ScreenPointToRay(mouse.position.ReadValue());
+        else
+#endif
+        ray = new Ray(cam.transform.position, cam.transform.forward);
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, cardMaxDistance)) return null;
+
+        string key = null;
+        Color color = Color.white;
+        var salt = hit.collider.GetComponentInParent<ElementContainer>();
+        if (salt != null)
+        {
+            key = SaltKey(salt.color);
+            color = ElementColors.FromName(salt.color);
+        }
+        else
+        {
+            var fx = hit.collider.GetComponentInParent<EffectContainer>();
+            if (fx != null)
+            {
+                key = fx.effect == FireworkEffect.Strobe ? "Element_MgAl"
+                    : fx.effect == FireworkEffect.Sparks ? "Element_Ti" : "Element_C";
+                color = fx.effectColor;
+            }
+        }
+        if (key == null) return null;
+
+        string text = Loc.Tr(key, Loc.En(key));
+        // the first line (symbol and name) in the colour of the element
+        int nl = text.IndexOf('\n');
+        string first = nl < 0 ? text : text.Substring(0, nl);
+        string rest = nl < 0 ? string.Empty : text.Substring(nl);
+        float max = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+        Color shown = max > 0.01f ? color / max : Color.white;   // full brightness so it reads well on the dark board
+        shown.a = 1f;
+        return "<color=#" + ColorUtility.ToHtmlStringRGB(shown) + ">" + first + "</color>" + rest;
+    }
+
+    static string SaltKey(string color)
+    {
+        switch (color)
+        {
+            case "red":    return "Element_Sr";
+            case "orange": return "Element_Ca";
+            case "yellow": return "Element_Na";
+            case "green":  return "Element_Ba";
+            case "blue":   return "Element_Cu";
+            case "violet": return "Element_K";
+            case "pink":   return "Element_Li";
+        }
+        return null;
     }
 
     Stage Compute()

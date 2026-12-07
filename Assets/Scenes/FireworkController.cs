@@ -13,6 +13,10 @@ public class FireworkController : MonoBehaviour
     [FormerlySerializedAs("predkoscPoczatkowa")] public float initialSpeed = 15f;
     [FormerlySerializedAs("hamowanie")] public float deceleration = 7f;
 
+    [Header("Flight direction")]
+    [Tooltip("Maximum tilt from straight up, in degrees. Every rocket of a salvo flies in a different direction, so the explosions do not overlap. 0 = all straight up.")]
+    [Range(0f, 40f)] public float spreadAngle = 18f;
+
     [Header("Variety (every rocket is a little different)")]
     [Tooltip("Random change of the take-off speed, so the rockets explode at slightly different heights. 0.1 = plus/minus 10%. 0 = all the same.")]
     [Range(0f, 0.4f)] public float heightVariation = 0.1f;
@@ -55,6 +59,8 @@ public class FireworkController : MonoBehaviour
 
     private float currentSpeed = 0f;
     private bool isFlying = false;
+    private Vector3 flightDirection = Vector3.up;
+    private static int launchCounter = 0;   // counts the launches, so that the directions are spread evenly
 
     private ParticleSystem explosionPS;
     private ParticleSystem trailPS;
@@ -118,7 +124,7 @@ public class FireworkController : MonoBehaviour
     {
         if (!isLauncher && isFlying)
         {
-            transform.Translate(Vector3.up * currentSpeed * Time.deltaTime, Space.World);
+            transform.Translate(flightDirection * currentSpeed * Time.deltaTime, Space.World);
             if (currentSpeed > 0) { currentSpeed -= deceleration * Time.deltaTime; }
             else
             {
@@ -244,7 +250,21 @@ public class FireworkController : MonoBehaviour
         FireworkController rocket = newRocket.GetComponent<FireworkController>();
         rocket.isLauncher = false;
         rocket.charcoalEffect = withCharcoal; rocket.strobeEffect = withStrobe; rocket.sparksEffect = withSparks;
+
+        // every rocket flies in its own direction (golden-angle spread around the vertical)
+        rocket.flightDirection = NextDirection();
+        newRocket.transform.rotation = Quaternion.FromToRotation(Vector3.up, rocket.flightDirection) * startRotation;
         rocket.Fire(colors);
+    }
+
+    // The next flight direction: tilted from the vertical by up to spreadAngle, turned by the golden angle each time.
+    Vector3 NextDirection()
+    {
+        if (spreadAngle <= 0.01f) return Vector3.up;
+        float azimuth = launchCounter * 137.5f;
+        launchCounter++;
+        float tilt = spreadAngle * Random.Range(0.55f, 1f);
+        return (Quaternion.Euler(0f, azimuth, 0f) * Quaternion.Euler(tilt, 0f, 0f) * Vector3.up).normalized;
     }
 
     // Several colours in one rocket: each star gets one of the colours at random (real particles of different colours).

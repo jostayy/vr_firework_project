@@ -22,6 +22,14 @@ public class PadLabel : MonoBehaviour
     public float bobAmount = 0.03f;
     public float bobSpeed = 1.5f;
 
+    [Header("Visibility")]
+    [Tooltip("The label is only visible while the player looks at the pad (keeps the scene clean and immersive).")]
+    public bool onlyWhenLookedAt = true;
+    [Tooltip("How long the label stays after the player looks away (seconds).")]
+    public float lookLinger = 0.3f;
+    public float lookFadeSpeed = 6f;       // how fast it fades in and out (1 / seconds)
+    public float lookMaxDistance = 60f;
+
     [Header("Fade with distance")]
     public float fadeStart = 8f;          // fully visible closer than this
     public float fadeEnd = 14f;           // invisible farther than this
@@ -31,6 +39,9 @@ public class PadLabel : MonoBehaviour
     MeshRenderer meshRenderer;
     Camera cam;
     bool lastFinnish;
+    bool warned;
+    float gaze;               // 0..1 fade for "only when looked at"
+    float lastLookTime = -100f;
     Vector3 centerLocal;                  // centre of the pad (x, z) in the pad's local space
 
     void Awake()
@@ -89,13 +100,47 @@ public class PadLabel : MonoBehaviour
         return transform.TransformPoint(centerLocal);
     }
 
+    // ---- one shared raycast per frame for all pad labels ----
+    static int rayFrame = -1;
+    static Transform rayHit;
+
+    static Transform GazeHit(Camera cam, float maxDistance)
+    {
+        if (Time.frameCount != rayFrame)
+        {
+            rayFrame = Time.frameCount;
+            rayHit = null;
+            Ray ray;
+#if UNITY_EDITOR
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null) ray = cam.ScreenPointToRay(mouse.position.ReadValue());
+            else
+#endif
+            ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance)) rayHit = hit.transform;
+        }
+        return rayHit;
+    }
+
+    bool IsLookedAt(Camera c)
+    {
+        Transform h = GazeHit(c, lookMaxDistance);
+        return h != null && (h == transform || h.IsChildOf(transform));
+    }
+
     // English text, or the Finnish one when Finnish is on.
     // Finnish: the "Finnish Text" field wins; if it is empty, the key "Pad_<text>" in LocalizationManager is used.
     string CurrentText()
     {
         if (!Loc.IsFinnish) return text;
         if (!string.IsNullOrEmpty(finnishText)) return finnishText;
-        return Loc.Tr("Pad_" + text, text);
+        string result = Loc.Tr("Pad_" + text.Trim(), text);
+        if (result == text && !warned)
+        {
+            warned = true;
+            Debug.LogWarning("PadLabel: no Finnish text for '" + text + "'. Type it in the 'Finnish Text' field of this pad, or add the key 'Pad_" + text.Trim() + "' to Loc.cs.", this);
+        }
+        return result;
     }
 
     void LateUpdate()
@@ -118,8 +163,17 @@ public class PadLabel : MonoBehaviour
         if (away.sqrMagnitude > 0.0001f)
             label.rotation = Quaternion.LookRotation(away, Vector3.up);
 
+        // visible only while the pad is looked at (with a short linger and a soft fade)
+        if (onlyWhenLookedAt)
+        {
+            if (IsLookedAt(cam)) lastLookTime = Time.time;
+            float goal = Time.time - lastLookTime < lookLinger ? 1f : 0f;
+            gaze = Mathf.MoveTowards(gaze, goal, lookFadeSpeed * Time.deltaTime);
+        }
+        else gaze = 1f;
+
         float dist = Vector3.Distance(cam.transform.position, transform.position);
-        float alpha = Mathf.Clamp01(Mathf.InverseLerp(fadeEnd, fadeStart, dist));
+        float alpha = Mathf.Clamp01(Mathf.InverseLerp(fadeEnd, fadeStart, dist)) * gaze;
         Color c = color;
         c.a = color.a * alpha;
         mesh.color = c;

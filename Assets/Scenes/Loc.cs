@@ -36,8 +36,20 @@ public static class Loc
     {
         if (!IsFinnish) return english;
         var lm = LocalizationManager.Instance;
-        string t = lm.GetTranslation(key);
-        return string.IsNullOrEmpty(t) || t == key ? english : t;
+        string t = lm != null ? lm.GetTranslation(key) : null;
+        if (!string.IsNullOrEmpty(t) && t != key) return t;
+
+        // the key is not in the LocalizationManager (yet): use the built-in Finnish draft from the table below
+        string builtIn = Fi(key);
+        return builtIn != null ? builtIn : english;
+    }
+
+    // The Finnish draft of a key from the table (the key is matched without caring about capital letters). Null if unknown.
+    public static string Fi(string key)
+    {
+        foreach (var row in Table)
+            if (string.Equals(row[0], key, System.StringComparison.OrdinalIgnoreCase)) return row[2];
+        return null;
     }
 
     // The default English text of a key from the table.
@@ -90,8 +102,22 @@ public static class Loc
         new[] { "Challenge_Done",      "All tasks finished!",                          "Kaikki tehtävät tehty!" },
         new[] { "Challenge_Solved",    "Solved:",                                      "Ratkaistu:" },
 
+        // ---- element cards (HintManager): symbol and name, colour, a fact ----
+        new[] { "Element_Sr",   "Sr - Strontium\nBurns red.\nAlso used in emergency flares.",              "Sr - Strontium\nPalaa punaisena.\nKäytetään myös hätäraketeissa." },
+        new[] { "Element_Ca",   "Ca - Calcium\nBurns orange.\nAlso in your bones and milk.",               "Ca - Kalsium\nPalaa oranssina.\nLöytyy myös luista ja maidosta." },
+        new[] { "Element_Na",   "Na - Sodium\nBurns yellow.\nAlso in table salt.",                         "Na - Natrium\nPalaa keltaisena.\nLöytyy myös ruokasuolasta." },
+        new[] { "Element_Ba",   "Ba - Barium\nBurns green.\nIts salts are poisonous.",                     "Ba - Barium\nPalaa vihreänä.\nSen suolat ovat myrkyllisiä." },
+        new[] { "Element_Cu",   "Cu - Copper\nBurns blue.\nThe hardest colour to make.",                   "Cu - Kupari\nPalaa sinisenä.\nVaikein väri tehdä." },
+        new[] { "Element_K",    "K - Potassium\nBurns violet.\nAlso in bananas.",                          "K - Kalium\nPalaa violettina.\nLöytyy myös banaaneista." },
+        new[] { "Element_Li",   "Li - Lithium\nBurns pink.\nAlso used in batteries.",                      "Li - Litium\nPalaa vaaleanpunaisena.\nKäytetään myös akuissa." },
+        new[] { "Element_MgAl", "Mg + Al: strobe\nMagnesium and aluminium\nburn bright and flash.",         "Mg + Al: strobo\nMagnesium ja alumiini\npalavat kirkkaasti ja välkkyvät." },
+        new[] { "Element_C",    "C: golden curtain\nCharcoal sparks slowly\nand falls like golden rain.",  "C: kultainen verho\nHiili kipinöi hitaasti\nja putoaa kultasateena." },
+        new[] { "Element_Ti",   "Ti - Titanium\nMakes bright white sparks.\nAlso used in aircraft.",       "Ti - Titaani\nTekee kirkkaita valkoisia kipinöitä.\nKäytetään myös lentokoneissa." },
+
         // ---- pad labels (PadLabel): key = "Pad_" + the English text of the label ----
         new[] { "Pad_Under",    "Under",    "Alla" },
+        new[] { "Pad_Under the rocks",   "Under the rocks",   "Kivien alla" },
+        new[] { "Pad_Under the rockets", "Under the rockets", "Rakettien alla" },
         new[] { "Pad_Close",    "Close",    "Lähellä" },
         new[] { "Pad_Mid",      "Mid",      "Keskellä" },
         new[] { "Pad_Far",      "Far",      "Kaukana" },
