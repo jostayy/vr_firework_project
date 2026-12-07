@@ -13,6 +13,12 @@ public class FireworkController : MonoBehaviour
     [FormerlySerializedAs("predkoscPoczatkowa")] public float initialSpeed = 15f;
     [FormerlySerializedAs("hamowanie")] public float deceleration = 7f;
 
+    [Header("Variety (every rocket is a little different)")]
+    [Tooltip("Random change of the take-off speed, so the rockets explode at slightly different heights. 0.1 = plus/minus 10%. 0 = all the same.")]
+    [Range(0f, 0.4f)] public float heightVariation = 0.1f;
+    [Tooltip("Random change of the size of the explosion ball. 0.15 = plus/minus 15%. 0 = all the same.")]
+    [Range(0f, 0.5f)] public float burstSizeVariation = 0.15f;
+
     [Header("Explosion light")]
     [FormerlySerializedAs("silaSwiatla")] public float lightIntensity = 0.8f;       // flash peak (1-2 is already very strong)
     [FormerlySerializedAs("czasNarastania")] public float lightRiseTime = 0.12f;    // seconds the light takes to rise to its peak
@@ -323,7 +329,14 @@ public class FireworkController : MonoBehaviour
         float colorBrightness = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
         peakLight = lightIntensity * Mathf.Clamp(referenceBrightness / Mathf.Max(0.05f, colorBrightness), 0.4f, 1.3f);
 
-        currentSpeed = initialSpeed; isFlying = true; exploded = false;
+        // a little randomness: different height and different size of the ball for every rocket
+        currentSpeed = initialSpeed * Random.Range(1f - heightVariation, 1f + heightVariation);
+        if (burstSizeVariation > 0f)
+        {
+            var burstMain = explosionPS.main;
+            burstMain.startSpeedMultiplier *= Random.Range(1f - burstSizeVariation, 1f + burstSizeVariation);
+        }
+        isFlying = true; exploded = false;
         if (flightSource != null && flightSound != null) { flightSource.clip = flightSound; flightSource.Play(); }
         trailPS.Clear(); trailPS.Play();
         Destroy(gameObject, 8f);

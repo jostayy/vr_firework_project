@@ -60902,6 +60902,130 @@ PrefabInstance:
       propertyPath: charcoalIndicator
       value: 
       objectReference: {fileID: 1864661426}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_BurstCount
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: TrailModule.lifetime.scalar
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: TrailModule.minVertexDistance
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 0.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: TrailModule.lifetime.minScalar
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.gravityModifier.scalar
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startLifetime.minScalar
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].time
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].cycleCount
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].probability
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].repeatInterval
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.scalar
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.minScalar
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minScalar
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_PreInfinity
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_PreInfinity
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_PostInfinity
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_PostInfinity
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_RotationOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_RotationOrder
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_Curve.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_Curve.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_Curve.Array.data[1].time
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_Curve.Array.data[1].time
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.maxCurve.m_Curve.Array.data[1].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1173250478589369214, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[1].countCurve.minCurve.m_Curve.Array.data[1].value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1213416240588942064, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_Name
       value: RocketTrail
@@ -60946,6 +61070,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5099105840629284802, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: m_MaxParticleSize
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5588393008868150798, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: m_MaxParticleSize
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 5729357774812902657, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_Name
       value: GoldenCurtain
@@ -60953,6 +61085,30 @@ PrefabInstance:
     - target: {fileID: 6404942713373960255, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
       propertyPath: m_Name
       value: TitaniumSparks
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startSpeed.minScalar
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926900003786783369, guid: a3429a81f36954c489a2bc9e8028c6d9, type: 3}
+      propertyPath: InitialModule.startLifetime.minScalar
+      value: 1.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
