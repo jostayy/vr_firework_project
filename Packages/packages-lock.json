@@ -366,9 +366,9 @@
       "url": "https://packages.unity.com"
     },
     "com.vrsystems.cardboard-calibration": {
-      "version": "file:C:/Users/the30/Downloads/Cardboard-Calibration-Tool-main/Cardboard-Calibration-Tool-main",
+      "version": "file:com.vrsystems.cardboard-calibration",
       "depth": 0,
-      "source": "local",
+      "source": "embedded",
       "dependencies": {
         "com.unity.inputsystem": "1.7.0",
         "com.unity.xr.management": "3.2.9",
